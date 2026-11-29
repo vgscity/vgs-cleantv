@@ -1851,7 +1851,7 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
     private fun docLaiDsTat() { dsTatTv = tv.goiDangTat(); dsTatNguoiDung = tv.goiTatBoiNguoiDung().toSet() }
 
     fun docDsTat() = chay(t("Đang đọc app đang tắt trên tivi…", "Reading disabled apps on the TV…")) {
-        io { docLaiDsTat() }; chonBatLai.clear(); batLaiBao = ""
+        io { DuLieu.nap(ctx); docLaiDsTat() }; chonBatLai.clear(); batLaiBao = ""
     }
 
     fun batLaiDaChon() = chay(t("Đang bật lại…", "Re-enabling…")) {

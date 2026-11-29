@@ -934,7 +934,7 @@ private fun DongGoi(m: MucGoi, chon: Boolean, doi: (Boolean) -> Unit) {
             Text(ten, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
             Text(m.pkg, fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = ChuPhu, maxLines = 1)
             val ghi = m.ghiChu.ifBlank { m.nhom }
-            if (ghi.isNotBlank()) Text(ghi, fontSize = 12.sp, color = ChuPhu, maxLines = 2, lineHeight = 16.sp)
+            if (ghi.isNotBlank()) GhiChuMo(ghi, m.pkg)
             if (m.soMauTat > 0 || m.soMauGiu > 0) Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (m.soMauTat > 0) Chip(t("tắt trên ${m.soMauTat} mẫu", "off on ${m.soMauTat} models"))
                 if (m.soMauGiu > 0) Chip(t("⚠ ${m.soMauGiu} mẫu nên giữ", "⚠ kept on ${m.soMauGiu}"), Cam)
@@ -1718,6 +1718,22 @@ private fun TheKichBan(vm: PhienLamViec) {
     }
 }
 
+/**
+ * Ghi chú công dụng của gói: 2 dòng, dài hơn thì có "… Xem thêm", bấm vào ghi chú để mở / thu lại
+ * (26/11/2026 góp ý nguyenloc2312qt).
+ */
+@Composable
+private fun GhiChuMo(ghi: String, khoa: String) {
+    var mo by rememberSaveable(khoa) { mutableStateOf(false) }
+    var dai by remember(khoa) { mutableStateOf(false) }
+    Column(Modifier.clip(RoundedCornerShape(6.dp)).then(if (dai || mo) Modifier.clickable { mo = !mo } else Modifier)) {
+        Text(ghi, fontSize = 12.sp, color = ChuPhu, lineHeight = 16.sp,
+            maxLines = if (mo) Int.MAX_VALUE else 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            onTextLayout = { if (!mo) dai = it.hasVisualOverflow })
+        if (dai || mo) Text(if (mo) t("Thu gọn", "Show less") else t("Xem thêm", "Show more"), fontSize = 11.sp, color = Tim, fontWeight = FontWeight.SemiBold)
+    }
+}
+
 /** Bật lại từng app (issue vgs-cleantv#3): danh sách gói đang tắt đọc thẳng từ tivi, tích cái nào bật cái đó. */
 @Composable
 private fun TheBatTungApp(vm: PhienLamViec) {
@@ -1737,6 +1753,8 @@ private fun TheBatTungApp(vm: PhienLamViec) {
                 Checkbox(chon, { vm.chonBatLai[p] = it })
                 Column(Modifier.weight(1f)) {
                     Text(tenDep(p), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    val ghi = zone.vgs.tvsach.dulieu.DuLieu.ghiChuCua(p)
+                    if (ghi.isNotBlank()) GhiChuMo(ghi, p)
                     Text(p + when {
                         p in cuaCleanTv -> t(" · do CleanTV tắt", " · disabled by CleanTV")
                         p !in vm.dsTatNguoiDung -> t(" · tắt kiểu khác, có thể hãng tắt sẵn", " · disabled another way, maybe by the maker")

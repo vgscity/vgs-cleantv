@@ -1,5 +1,15 @@
 [
  {
+  "ban": "4.1.13",
+  "ngay": "2026-11-29",
+  "vi": [
+   "Mỗi gói trong danh sách dọn có giải thích tiếng Việt (300 gói hay gặp), màn bật lại app cũng hiện giải thích để dễ tìm app lỡ tắt nhầm, bấm Xem thêm để đọc đủ."
+  ],
+  "en": [
+   "Clearer notes on what each package does, now also on the re-enable screen so a wrongly disabled app is easier to find; tap Show more to read the full note."
+  ]
+ },
+ {
   "ban": "4.1.12",
   "ngay": "2026-11-25",
   "vi": [

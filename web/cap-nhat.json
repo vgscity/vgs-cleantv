@@ -1,25 +1,25 @@
 {
  "app": {
-  "versionCode": 132,
-  "versionName": "4.1.12",
-  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.12.apk",
-  "co": 12688089,
-  "ghiChu": "Home sạch cập nhật theo CleanYourTV mới: thêm 24 mẫu tivi (513 mẫu), ảnh nền mượt hơn, chữ chú thích ảnh nền tự mờ khi cuộn, tivi Coocaa nhận nguồn HDMI tốt hơn, bật tivi giữ đúng nguồn đã chọn.",
-  "ghiChuEn": "Clean Home follows the latest CleanYourTV: 24 more TV models (513), smoother wallpapers, the wallpaper caption fades while scrolling, better HDMI source lists on Coocaa, power-on keeps the chosen input.",
-  "ngay": "2026-11-25"
+  "versionCode": 133,
+  "versionName": "4.1.13",
+  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.13.apk",
+  "co": 12695089,
+  "ghiChu": "Mỗi gói trong danh sách dọn có giải thích tiếng Việt (300 gói hay gặp), màn bật lại app cũng hiện giải thích để dễ tìm app lỡ tắt nhầm, bấm Xem thêm để đọc đủ.",
+  "ghiChuEn": "Clearer notes on what each package does, now also on the re-enable screen so a wrongly disabled app is easier to find; tap Show more to read the full note.",
+  "ngay": "2026-11-29"
  },
  "duLieu": {
   "du-lieu.json": {
    "phienBan": "c5695665a156b19e",
    "url": "/ota/du-lieu.json",
    "co": 3158366,
-   "tuBan": 132
+   "tuBan": 133
   },
   "tvhome.apk": {
    "phienBan": "733ac2992bb6e24d",
    "url": "/ota/tvhome.apk",
    "co": 712169,
-   "tuBan": 132
+   "tuBan": 133
   }
  }
 }
