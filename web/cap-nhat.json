@@ -1,25 +1,25 @@
 {
  "app": {
-  "versionCode": 133,
-  "versionName": "4.1.13",
-  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.13.apk",
-  "co": 12695089,
-  "ghiChu": "Mỗi gói trong danh sách dọn có giải thích tiếng Việt (300 gói hay gặp), màn bật lại app cũng hiện giải thích để dễ tìm app lỡ tắt nhầm, bấm Xem thêm để đọc đủ.",
-  "ghiChuEn": "Clearer notes on what each package does, now also on the re-enable screen so a wrongly disabled app is easier to find; tap Show more to read the full note.",
-  "ngay": "2026-11-29"
+  "versionCode": 134,
+  "versionName": "4.1.14",
+  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.14.apk",
+  "co": 12748809,
+  "ghiChu": "Home sạch cập nhật theo bản gốc mới: chuyển nút Home chắc hơn trên Google TV và Coocaa, nhẹ RAM hơn; thêm mẫu cho 529 dòng tivi.",
+  "ghiChuEn": "Clean Home updated to the latest upstream: steadier Home key redirect on Google TV and Coocaa, lighter on memory; templates for 529 TV models.",
+  "ngay": "2026-12-02"
  },
  "duLieu": {
   "du-lieu.json": {
-   "phienBan": "c5695665a156b19e",
+   "phienBan": "56b0daab8f85d216",
    "url": "/ota/du-lieu.json",
-   "co": 3158366,
-   "tuBan": 133
+   "co": 3270148,
+   "tuBan": 134
   },
   "tvhome.apk": {
-   "phienBan": "733ac2992bb6e24d",
+   "phienBan": "c1e49c4a0031330f",
    "url": "/ota/tvhome.apk",
-   "co": 712169,
-   "tuBan": 133
+   "co": 725069,
+   "tuBan": 134
   }
  }
 }

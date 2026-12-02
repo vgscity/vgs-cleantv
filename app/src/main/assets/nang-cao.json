@@ -42,7 +42,7 @@
 {
 "khoa": "source_panel_service",
 "kieu": "chu",
-"moTa": "The TV's own source panel, for sets with no TvInputManager: a service, or an activity (BYINTEK U4). Without a Live TV app, the Inputs pill opens it directly",
+"moTa": "The TV's own source panel, for sets with no TvInputManager: source_panel_service is the panel's component, an activity or a service (BYINTEK U4's panel is the activity QuickSourceActivity), and source_panel_action is the action it answers - one intent carries the action plus, when it parses, the component, so a set needs only the half its panel has. Without a Live TV app, the Inputs pill opens it ",
 "canThan": true,
 "ten": "Bảng chọn nguồn của hãng (dịch vụ)",
 "moTaVi": "Bảng chọn nguồn riêng của tivi, cho tivi không có danh sách nguồn chuẩn của Android. Không có app truyền hình thì nút Nguồn vào mở thẳng bảng này."
@@ -50,7 +50,7 @@
 {
 "khoa": "source_panel_action",
 "kieu": "chu",
-"moTa": "The TV's own source panel, for sets with no TvInputManager: a service, or an activity (BYINTEK U4). Without a Live TV app, the Inputs pill opens it directly",
+"moTa": "The TV's own source panel, for sets with no TvInputManager: source_panel_service is the panel's component, an activity or a service (BYINTEK U4's panel is the activity QuickSourceActivity), and source_panel_action is the action it answers - one intent carries the action plus, when it parses, the component, so a set needs only the half its panel has. Without a Live TV app, the Inputs pill opens it ",
 "canThan": true,
 "ten": "Bảng chọn nguồn của hãng (lệnh)",
 "moTaVi": "Lệnh mở bảng chọn nguồn riêng của tivi (ví dụ máy chiếu BYINTEK U4)."
@@ -396,7 +396,7 @@
 {
 "khoa": "vpn_app",
 "kieu": "chu",
-"moTa": "App the network pill opens when a VPN is configured; also shows a red \"VPN off\" badge while no VPN is up",
+"moTa": "App the network pill opens when a VPN is configured; also shows a red \"VPN off\" badge while no VPN is up. Holding OK on the network pill opens Android's Wi-Fi settings, which is the way in while the pill itself opens vpn_app instead",
 "canThan": true,
 "ten": "App VPN",
 "moTaVi": "App mà nút mạng mở khi tivi có cài VPN; hiện thêm nhãn đỏ \"VPN off\" khi VPN chưa bật."
@@ -512,7 +512,7 @@
 {
 "khoa": "tile_menu",
 "kieu": "bool",
-"moTa": "Hold OK or press the remote's Menu key on a tile to open a small menu: Move, Remove from Home (with app_library) and App info. true by default since launcher 3.3; false keeps holding OK as a shortcut to the app's App info page and leaves Menu unchanged",
+"moTa": "Hold OK or press the remote's Menu key on a tile to open a small menu: Add to dock, or Replace with another app on a tile already in the dock (both with dock_row), then Move, Remove from Home (with app_library) and App info. true by default since launcher 3.3; false keeps holding OK as a shortcut to the app's App info page and leaves Menu unchanged",
 "canThan": false,
 "ten": "Giữ OK để mở menu app",
 "moTaVi": "Giữ OK trên một app: menu Di chuyển, Thêm vào dock / Thay app khác, Bỏ khỏi Home, Thông tin app. CleanTV bật sẵn; tắt thì giữ OK mở thẳng trang Thông tin app."
@@ -580,6 +580,14 @@
 "canThan": true,
 "ten": "Nút Cài đặt mở bảng nhanh",
 "moTaVi": "Các nút trên mở một bảng cài đặt nhanh (Cài đặt tivi, Màn hình, Mạng, Ứng dụng, cài đặt Home sạch) thay vì Cài đặt của tivi."
+},
+{
+"khoa": "settings_button_panel",
+"kieu": "bool",
+"moTa": "The on-screen Settings button on Home opens the same quick settings panel instead of the TV's Settings (false by default)",
+"canThan": false,
+"ten": "Nút Cài đặt mở bảng cài đặt nhanh",
+"moTaVi": "Bấm nút Cài đặt trên Home sạch thì mở bảng cài đặt nhanh (Wi-Fi, âm thanh, hình…) thay cho màn Cài đặt của tivi (mặc định tắt)."
 },
 {
 "khoa": "restore_key_services",

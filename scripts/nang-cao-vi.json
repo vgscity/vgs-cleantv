@@ -418,5 +418,9 @@
  "inputs_cec_state_only": {
   "ten": "Chỉ hiện trạng thái kết nối theo CEC",
   "moTa": "Trong bảng Nguồn vào, chỉ thiết bị CEC mới hiện Đã kết nối; cổng HDMI trần không hiện trạng thái. Dành cho tivi báo nhầm cổng (TCL UnionTV Android 9). Thiết bị không có CEC sẽ không hiện trạng thái (mặc định tắt)."
+ },
+ "settings_button_panel": {
+  "ten": "Nút Cài đặt mở bảng cài đặt nhanh",
+  "moTa": "Bấm nút Cài đặt trên Home sạch thì mở bảng cài đặt nhanh (Wi-Fi, âm thanh, hình…) thay cho màn Cài đặt của tivi (mặc định tắt)."
  }
 }

@@ -1,5 +1,15 @@
 [
  {
+  "ban": "4.1.14",
+  "ngay": "2026-12-02",
+  "vi": [
+   "Home sạch cập nhật theo bản gốc mới: chuyển nút Home chắc hơn trên Google TV và Coocaa, nhẹ RAM hơn; thêm mẫu cho 529 dòng tivi."
+  ],
+  "en": [
+   "Clean Home updated to the latest upstream: steadier Home key redirect on Google TV and Coocaa, lighter on memory; templates for 529 TV models."
+  ]
+ },
+ {
   "ban": "4.1.13",
   "ngay": "2026-11-29",
   "vi": [
