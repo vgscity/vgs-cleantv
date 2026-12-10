@@ -1,25 +1,25 @@
 {
  "app": {
-  "versionCode": 134,
-  "versionName": "4.1.14",
-  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.14.apk",
-  "co": 12748809,
-  "ghiChu": "Home sạch cập nhật theo bản gốc mới: chuyển nút Home chắc hơn trên Google TV và Coocaa, nhẹ RAM hơn; thêm mẫu cho 529 dòng tivi.",
-  "ghiChuEn": "Clean Home updated to the latest upstream: steadier Home key redirect on Google TV and Coocaa, lighter on memory; templates for 529 TV models.",
-  "ngay": "2026-12-02"
+  "versionCode": 135,
+  "versionName": "4.1.15",
+  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.15.apk",
+  "co": 12748833,
+  "ghiChu": "Nút Home nhận đúng khi Home sạch mở đè trên tivi tự bật lại Home gốc; khoá trẻ em báo rõ hồ sơ hạn chế; ảnh nền riêng không bị che; báo lỗi ghi lý do cài Home sạch hỏng.",
+  "ghiChuEn": "Home button is recognised when the clean Home opens over a stock Home the TV brings back; Kids lock explains restricted profiles; your wallpaper is no longer covered; bug reports say why the clean Home failed to install.",
+  "ngay": "2026-12-10"
  },
  "duLieu": {
   "du-lieu.json": {
    "phienBan": "56b0daab8f85d216",
    "url": "/ota/du-lieu.json",
    "co": 3270148,
-   "tuBan": 134
+   "tuBan": 135
   },
   "tvhome.apk": {
    "phienBan": "c1e49c4a0031330f",
    "url": "/ota/tvhome.apk",
    "co": 725069,
-   "tuBan": 134
+   "tuBan": 135
   }
  }
 }

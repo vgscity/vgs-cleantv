@@ -1181,7 +1181,10 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
         napAnhKenh()
         val loiCai = io { tv.caiLauncher(apk, sl, cauHinh, anh, bo, nutInput, canDichVuPhim, { zone.vgs.tvsach.CapNhat.moAsset(ctx, "tvhome-xiaomi.apk").readBytes() }) { s -> ghiTuIo(s) } }
         // caiLauncher báo lỗi là đã tự trả Home gốc: huỷ canh gác trên tivi.
-        if (loiCai != null) { io { tv.boGac() }; canDonBoNho = tv.thieuBoNho; error(loiCai) }
+        if (loiCai != null) {
+            if (tv.loiCaiHome.isNotEmpty()) zone.vgs.tvsach.Dem.gui(ctx, "home", tenTiviDem(), 0, "loi-cai:" + tv.loiCaiHome.take(110))
+            io { tv.boGac() }; canDonBoNho = tv.thieuBoNho; error(loiCai)
+        }
         if (nutDangPhat || dungTiengNen) io { tv.choPhepDangPhat() }
         if (dnsChanQc) io { tv.batDnsChanQc(sl) }
         if (nutManCho) io { tv.chuanBiManCho(sl) }
@@ -1312,6 +1315,9 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
         // Ảnh riêng làm nền: tắt ánh sáng sau dock theo màu app (ambient_glow), không thì ảnh gia đình bị ám đỏ / vàng /
         // xanh mỗi lần đổi ô (góp ý dangngoctri2010, 23/10/2026). Nâng cao ghi sau nên người dùng vẫn bật lại được.
         if (anhNenRieng != null) put("ambient_glow", false)
+        // Ảnh app đang chọn làm mờ phủ nửa trên (Home điện ảnh, cinematic_art 70 của theme Apple TV) che mất ảnh riêng
+        // (góp ý 02/12/2026: chọn YouTube là mảng đỏ giữa màn). Ảnh riêng thì để 0; Nâng cao ghi sau nên vẫn bật lại được.
+        if (anhNenRieng != null) put("cinematic_art", 0)
         // Ảnh riêng hiện đúng như ảnh (25/10/2026, góp ý ảnh bị phủ mờ, loang màu): bỏ lớp phủ bầu trời theo giờ của theme,
         // giải mã màu 32-bit thay vì RGB_565. Nâng cao ghi sau nên vẫn đổi lại được.
         // Ảnh riêng sáng làm chìm chữ trắng (26/10/2026, Sony VH22): bóng mờ sau chữ đồng hồ, ngày, thời tiết.
@@ -1659,6 +1665,7 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
         // Cài đè launcher đi kèm app (bản mới có dòng thời tiết…), giữ dữ liệu và dịch vụ trợ năng.
         thongBao = t("Đang cập nhật Home sạch…", "Updating the clean Home…")
         if (!io { tv.capNhatLauncher(zone.vgs.tvsach.CapNhat.moAsset(ctx, tv.apkHome).readBytes()) }) {
+            zone.vgs.tvsach.Dem.gui(ctx, "home", tenTiviDem(), 0, "loi-cap-nhat:" + tv.loiCaiHome.take(110))
             if (tv.thieuBoNho) { canDonBoNho = true; loi = tv.baoThieuBoNho(io { tv.boNhoTrong() }); return }
             loi = t("Không cập nhật được Home sạch trên tivi, giao diện mới sẽ không hiện đủ. Thử lại hoặc gửi góp ý kèm hãng, model.", "Couldn't update the clean Home on the TV, so the new look won't fully show. Try again or send feedback with the brand and model.")
             return

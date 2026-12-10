@@ -1,5 +1,15 @@
 [
  {
+  "ban": "4.1.15",
+  "ngay": "2026-12-10",
+  "vi": [
+   "Nút Home nhận đúng khi Home sạch mở đè trên tivi tự bật lại Home gốc; khoá trẻ em báo rõ hồ sơ hạn chế; ảnh nền riêng không bị che; báo lỗi ghi lý do cài Home sạch hỏng."
+  ],
+  "en": [
+   "Home button is recognised when the clean Home opens over a stock Home the TV brings back; Kids lock explains restricted profiles; your wallpaper is no longer covered; bug reports say why the clean Home failed to install."
+  ]
+ },
+ {
   "ban": "4.1.14",
   "ngay": "2026-12-02",
   "vi": [
