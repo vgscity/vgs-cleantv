@@ -1581,7 +1581,7 @@ index 000000000..0bc32d9d4
 +    }
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
-index 4ecee61b7..203b67e05 100644
+index 4ecee61b7..8a10ef024 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 @@ -191,6 +191,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
@@ -2236,7 +2236,19 @@ index 4ecee61b7..203b67e05 100644
      }
  
      /** Switches to a passthrough input (HDMI, AV). An input mapped in `input_sources` is opened by sending
-@@ -3765,11 +4162,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3734,6 +4131,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+             status.setText(network);
+             status.setVisibility(View.VISIBLE);
+         }
++        // CleanTV/VGS (knspraveenbabu, 15/12/2026): apps can't switch Bluetooth themselves (Android 13+), so open the
++        // TV's Bluetooth page; no row when the TV has none.
++        Intent bluetooth = SystemSettings.bluetoothIntent(this);
++        if (bluetooth != null)
++            addInputRow(rows, popup, R.drawable.ic_bluetooth, getString(R.string.quick_bluetooth), -1, () -> open(bluetooth));
+         addInputRow(rows, popup, R.drawable.ic_swap_vert, getString(R.string.reorder), -1, this::toggleReorder);
+         if (launcherSettingsButton) {
+             addInputRow(rows, popup, R.drawable.ic_home_settings_pill, getString(R.string.launcher_settings), -1,
+@@ -3765,11 +4167,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  if (vendor != null) open(vendor);
              });
          }
@@ -2259,7 +2271,7 @@ index 4ecee61b7..203b67e05 100644
          panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
          popup.setWidth(Math.max((int) (200 * density), panel.getMeasuredWidth()));
          // Hebrew puts Settings at the left of the header: grow the menu inward from it.
-@@ -3895,9 +4302,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3895,9 +4307,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              pickUp(at);
              Toast.makeText(this, R.string.reorder_hint, Toast.LENGTH_LONG).show();
          });
@@ -2276,7 +2288,7 @@ index 4ecee61b7..203b67e05 100644
          });
          // Some firmware has no App info page at all; a row that only toasts "can't open" helps nobody.
          Intent info = SystemSettings.appInfo(this, pkg);
-@@ -3919,10 +4330,143 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3919,10 +4335,143 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              panel.animate().alpha(1f).scaleY(1f).translationY(0f).setDuration(220)
                      .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
          }
@@ -2561,11 +2573,18 @@ index 3bc5b1224..8681b934b 100644
      static Intent intent(PackageManager pm, String pkg) {
          Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
-index 4d65ff24a..937a1d7df 100644
+index 4d65ff24a..3e2ea6d07 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
-@@ -45,6 +45,11 @@ public final class QuickSettingsActivity extends Activity {
+@@ -43,8 +43,18 @@ public final class QuickSettingsActivity extends Activity {
+         addRow(rows, R.drawable.ic_settings, R.string.tv_settings, 0, SystemSettings.intent(this, Settings.ACTION_SETTINGS));
+         addRow(rows, R.drawable.ic_picture, R.string.quick_picture, 0, SystemSettings.displayIntent(this));
          addRow(rows, R.drawable.ic_wifi, R.string.quick_network, 0, SystemSettings.intent(this, Settings.ACTION_WIFI_SETTINGS));
++        // CleanTV (15/12/2026, góp ý knspraveenbabu, TG #7518): app không tự bật/tắt Bluetooth được (Android 13+), nên
++        // mở màn Bluetooth của tivi; tivi không có màn đó (Android TV 14 gốc) thì không hiện dòng.
++        Intent bluetooth = SystemSettings.bluetoothIntent(this);
++        if (bluetooth != null)
++            addRow(rows, R.drawable.ic_bluetooth, R.string.quick_bluetooth, 0, bluetooth);
          addRow(rows, R.drawable.ic_apps, R.string.quick_apps, R.string.quick_apps_hint,
                  SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS));
 +        // CleanTV (18/11/2026, góp ý hanhphucnoidau1999): máy chiếu nội địa giấu Tuỳ chọn nhà phát triển trong Cài đặt,
@@ -2756,10 +2775,27 @@ index 000000000..893ad6c35
 +    }
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/SystemSettings.java b/launcher/app/src/main/java/com/gathin/tvhome/SystemSettings.java
-index 0c0e03b6a..4edc6e1f7 100644
+index 0c0e03b6a..2c3e406d2 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/SystemSettings.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/SystemSettings.java
-@@ -63,6 +63,7 @@ final class SystemSettings {
+@@ -39,6 +39,16 @@ final class SystemSettings {
+     private static final ComponentName AOSP_TV_SETTINGS =
+             new ComponentName("com.android.tv.settings", "com.android.tv.settings.MainSettings");
+ 
++    /** CleanTV/VGS (knspraveenbabu, 15/12/2026): the TV's Bluetooth page, since apps can't switch Bluetooth themselves
++     *  (Android 13+); null when the firmware has none, so the row stays hidden. Stock Android TV 14 has none, and its
++     *  pairing screen (CONNECT_INPUT) needs BLUETOOTH_CONNECT, which the launcher doesn't hold. */
++    static Intent bluetoothIntent(Context context) {
++        PackageManager pm = context.getPackageManager();
++        Intent standard = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
++        ResolveInfo resolved = pm.resolveActivity(standard, PackageManager.MATCH_DEFAULT_ONLY);
++        return resolved != null && !resolved.activityInfo.name.contains("CTSDummy") ? standard : null;
++    }
++
+     /** The first vendor settings entry from settings_fallback_components whose activity is installed, or null
+      *  when none is. China-market firmware keeps pages the AOSP TV settings has no row for -
+      *  Xiaomi's Account & Security, where the ADB switch lives - in the vendor's own settings app;
+@@ -63,6 +73,7 @@ final class SystemSettings {
  
      /** The TV's App info page for pkg, or null where the firmware has none (CVTE's settings app, #1202). */
      static Intent appInfo(Context context, String pkg) {
@@ -3014,6 +3050,19 @@ index 000000000..5e5b765a3
 +    </item>
 +    <item><shape android:shape="oval"><solid android:color="#00000000" /></shape></item>
 +</selector>
+diff --git a/launcher/app/src/main/res/drawable/ic_bluetooth.xml b/launcher/app/src/main/res/drawable/ic_bluetooth.xml
+new file mode 100644
+index 000000000..8f6aee087
+--- /dev/null
++++ b/launcher/app/src/main/res/drawable/ic_bluetooth.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="22dp" android:height="22dp"
++    android:viewportWidth="24" android:viewportHeight="24">
++    <path android:fillColor="#FFFFFFFF"
++        android:pathData="M17.71,7.71L12,2h-1v7.59L6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 11,14.41V22h1l5.71,-5.71 -4.3,-4.29 4.3,-4.29zM13,5.83l1.88,1.88L13,9.59V5.83zM14.88,16.29L13,18.17v-3.76l1.88,1.88z" />
++</vector>
 diff --git a/launcher/app/src/main/res/drawable/ic_da_nhiem.xml b/launcher/app/src/main/res/drawable/ic_da_nhiem.xml
 new file mode 100644
 index 000000000..3ca9875ec
@@ -7467,11 +7516,14 @@ index 9e58a7d86..000000000
 -    <string name="font_medium" translatable="false">sans-serif-medium</string>
 -</resources>
 diff --git a/launcher/app/src/main/res/values-vi/strings.xml b/launcher/app/src/main/res/values-vi/strings.xml
-index f5c94d7da..5876e9f85 100644
+index f5c94d7da..cc6332ed0 100644
 --- a/launcher/app/src/main/res/values-vi/strings.xml
 +++ b/launcher/app/src/main/res/values-vi/strings.xml
-@@ -44,6 +44,9 @@
+@@ -42,8 +42,12 @@
+     <string name="tv_settings">Cài đặt hệ thống TV</string>
+     <string name="quick_picture">Hiển thị</string>
      <string name="quick_network">Mạng</string>
++    <string name="quick_bluetooth">Bluetooth</string>
      <string name="quick_apps">Ứng dụng</string>
      <string name="quick_apps_hint">Bật lại</string>
 +    <string name="quick_developer">Tuỳ chọn nhà phát triển</string>
@@ -7480,7 +7532,7 @@ index f5c94d7da..5876e9f85 100644
      <string name="on">Bật</string>
      <string name="off">Tắt</string>
      <string name="enable">Bật</string>
-@@ -126,4 +129,26 @@
+@@ -126,4 +130,26 @@
      <string name="clock_format_system">Hệ thống</string>
      <string name="clock_format_12">12 giờ</string>
      <string name="clock_format_24">24 giờ</string>
@@ -7523,11 +7575,14 @@ index adbb30dbe..91098f5c4 100644
      <string name="font_light" translatable="false">@font/outfit_light</string>
      <string name="font_extralight" translatable="false">@font/outfit_extralight</string>
 diff --git a/launcher/app/src/main/res/values/strings.xml b/launcher/app/src/main/res/values/strings.xml
-index 2b2b53eb1..931afbbb0 100644
+index 2b2b53eb1..b30fafc4f 100644
 --- a/launcher/app/src/main/res/values/strings.xml
 +++ b/launcher/app/src/main/res/values/strings.xml
-@@ -71,6 +71,9 @@
+@@ -69,8 +69,12 @@
+     <string name="tv_settings">TV system settings</string>
+     <string name="quick_picture">Display</string>
      <string name="quick_network">Network</string>
++    <string name="quick_bluetooth">Bluetooth</string>
      <string name="quick_apps">Apps</string>
      <string name="quick_apps_hint">Re-enable</string>
 +    <string name="quick_developer">Developer options</string>
@@ -7536,7 +7591,7 @@ index 2b2b53eb1..931afbbb0 100644
      <string name="on">On</string>
      <string name="off">Off</string>
      <string name="enable">Enable</string>
-@@ -158,4 +161,23 @@
+@@ -158,4 +162,23 @@
      <string name="clock_format_system">System</string>
      <string name="clock_format_12">12-hour</string>
      <string name="clock_format_24">24-hour</string>

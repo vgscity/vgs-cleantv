@@ -22,8 +22,8 @@ android {
         applicationId = "zone.vgs.cleantv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 135
-        versionName = "4.1.15"
+        versionCode = 136
+        versionName = "4.1.16"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 

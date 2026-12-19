@@ -2048,6 +2048,11 @@ private fun HopChonKenh(vm: PhienLamViec) {
                     fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
                 Text(t("Đã chọn ${vm.kenhChon.size}/$KENH_TOI_DA ô · kênh có ổ khoá cần đăng nhập VTVgo trên tivi", "${vm.kenhChon.size}/$KENH_TOI_DA picked · locked channels need a VTVgo login on the TV"),
                     fontSize = 12.sp, color = ChuPhu, modifier = Modifier.padding(vertical = 6.dp))
+                // 4.1.16 (góp ý superscamcine 10/12/2026): ảnh VTVgo nền trắng làm khung chọn khó nhìn.
+                Hang(t("Logo trên nền tối", "Logo on dark background"),
+                    t("Nền ô kênh như FPT Play, thay ảnh VTVgo nền trắng. Bấm Áp dụng để đổi cả ô đã có.",
+                        "Dark tiles like FPT Play instead of VTVgo's white pictures. Apply again to change existing tiles."),
+                    vm.nenToiKenh) { vm.nenToiKenh = it }
                 LazyColumn(Modifier.heightIn(max = 400.dp)) {
                     var nhomTruoc = ""
                     ds.forEach { k ->

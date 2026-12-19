@@ -16,7 +16,7 @@ import org.json.JSONObject
  * lần sau mở không cần mạng; mất mạng thì chỉ còn VTV1–9 có sẵn.
  */
 object KenhVtvGo {
-    data class Kenh(val ten: String, val ma: String, val nhom: String, val anh: String, val canDangNhap: Boolean) {
+    data class Kenh(val ten: String, val ma: String, val nhom: String, val anh: String, val canDangNhap: Boolean, val logo: String = "") {
         /** Tên trên ô: bỏ chữ "Truyền hình" cho gọn, tối đa 24 ký tự (giới hạn của link_tiles). */
         val tenO: String get() = tenNgan(ten)
     }
@@ -53,7 +53,7 @@ object KenhVtvGo {
                 val ma = c.optString("id"); val ten = c.optString("name").trim()
                 if (ma.isBlank() || ten.isBlank() || !c.optBoolean("enabled", true) || !da.add(ma)) continue
                 if (!Regex("[A-Za-z0-9_-]{1,60}").matches(ma) || slug(tenNgan(ten)).isEmpty()) continue
-                out += Kenh(ten, ma, nhom.optString("name").trim(), c.optString("thumbnail").ifBlank { c.optString("logo") }, c.optBoolean("mustLogin", false))
+                out += Kenh(ten, ma, nhom.optString("name").trim(), c.optString("thumbnail").ifBlank { c.optString("logo") }, c.optBoolean("mustLogin", false), c.optString("logo"))
             }
         }
         return out
@@ -74,6 +74,24 @@ object KenhVtvGo {
         val cv = Canvas(ra); cv.drawColor(if (Color.alpha(goc0) >= 128) goc0 or 0xFF000000.toInt() else Color.WHITE)
         val tiLe = goc.width.toFloat() / goc.height / (320f / 180f)
         val tl = if (tiLe in 0.94f..1.06f) maxOf(320f / goc.width, 180f / goc.height) else minOf(320f / goc.width, 180f / goc.height)
+        val w = Math.round(goc.width * tl); val h = Math.round(goc.height * tl)
+        cv.drawBitmap(goc, null, Rect((320 - w) / 2, (180 - h) / 2, (320 - w) / 2 + w, (180 - h) / 2 + h), Paint(Paint.FILTER_BITMAP_FLAG))
+        ByteArrayOutputStream().also { ra.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
+    }.getOrNull()
+
+    /** Nền ô "Logo trên nền tối" (4.1.16, góp ý superscamcine 10/12/2026: thumbnail VTVgo nền trắng, khung chọn khó nhìn). */
+    const val NEN_TOI = 0xFF161616.toInt()
+
+    /** Ô kênh 320×180 JPEG: logo trong suốt của VTVgo đặt giữa nền tối như ô FPT Play; null nếu không tải được. */
+    fun taiLogoNenToi(url: String): ByteArray? = runCatching {
+        if (!url.startsWith("https://")) return null
+        val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 8000; c.readTimeout = 10000
+        val goc = c.inputStream.use { BitmapFactory.decodeStream(it) } ?: return null
+        val ra = Bitmap.createBitmap(320, 180, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(ra); cv.drawColor(NEN_TOI)
+        // Chừa lề để logo không dính mép ô; khung chọn của launcher vẽ đè lên mép.
+        val tl = minOf(240f / goc.width, 120f / goc.height)
         val w = Math.round(goc.width * tl); val h = Math.round(goc.height * tl)
         cv.drawBitmap(goc, null, Rect((320 - w) / 2, (180 - h) / 2, (320 - w) / 2 + w, (180 - h) / 2 + h), Paint(Paint.FILTER_BITMAP_FLAG))
         ByteArrayOutputStream().also { ra.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()

@@ -257,6 +257,8 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
     /** Danh sách kênh VTVgo (tải khi mở hộp chọn kênh); rỗng = chưa tải. */
     var dsKenhGo by mutableStateOf<List<zone.vgs.tvsach.dulieu.KenhVtvGo.Kenh>>(emptyList())
     var moChonKenh by mutableStateOf(false)
+    /** Ô kênh VTVgo dùng logo trên nền tối thay cho thumbnail nền trắng (4.1.16, góp ý superscamcine). Áp dụng lại là đổi cả ô cũ. */
+    var nenToiKenh by mutableStateOf(false)
     var dangTaiKenh by mutableStateOf(false)
     private fun uriVtvGo(ma: String) = "vtvgo://play?mediaType=CHANNEL&contentId=$ma"
     fun coKenh(ma: String) = kenhChon.any { it.goi == GOI_VTVGO && it.uri == uriVtvGo(ma) }
@@ -777,6 +779,10 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
         }
         ketQua = kq
         zone.vgs.tvsach.Dem.gui(ctx, "don", tenTiviDem(), kq.daTat.size, if (mauChon != null) "mau:${mauChon!!.id}" else "luat-chung")
+        // 11/12/2026 (góp ý mradam1022, TG #6764): dọn ra 0 gói mà có lỗi thì gửi câu lỗi của gói đầu (máy chủ cắt 120 ký tự),
+        // để biết hãng chặn kiểu gì (dòng Xiaomi MiTV4 Android 6 lần nào cũng 0 gói) mà không phải hỏi khách.
+        if (kq.daTat.isEmpty() && kq.loi.isNotEmpty())
+            zone.vgs.tvsach.Dem.gui(ctx, "don-loi", tenTiviDem(), kq.loi.size, "khong-tat:" + kq.loi.first().second.trim().take(108))
         ghi(t("Xong: tắt ${kq.daTat.size}, giữ lại ${kq.boQua.size}, lỗi ${kq.loi.size}.", "Done: disabled ${kq.daTat.size}, kept ${kq.boQua.size}, failed ${kq.loi.size}."))
         trangThai = io { tv.docTrangThai() }
         saoLuu = kho.doc(info.khoaLuu)
@@ -926,7 +932,10 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
     }
 
     fun chupManHinh() = chay(t("Đang chụp màn hình tivi…", "Taking a TV screenshot…")) {
-        val bytes = io { tv.chupManHinh() }
+        // Tivi không có lệnh base64 (Xiaomi MiTV4A Android 6): android.util.Base64 ném "bad base-64", báo câu dễ hiểu.
+        val bytes = try { io { tv.chupManHinh() } } catch (e: IllegalArgumentException) {
+            error(t("Tivi này không cho xem màn hình từ xa. Việc dọn không bị ảnh hưởng.", "This TV doesn't allow viewing its screen remotely. Cleaning isn't affected."))
+        }
         anhTv = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
             ?: error(t("Không chụp được (một số tivi cấm chụp khi đang xem HDMI, bấm Home trên remote rồi thử lại).", "Could not capture (some TVs block it on an HDMI input — press Home on the remote and retry)."))
     }
@@ -1114,6 +1123,7 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
         phutManCho = j.optInt("home_idle_clock_minutes", 10)
         gonNut = j.optBoolean("top_compact", gonNut)
         j.optJSONArray("dock_apps")?.let { a -> val ds = (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() && !it.startsWith(GOI_KENH) }; if (ds.isNotEmpty()) { dock.clear(); dock.addAll(ds.take(DOCK_TOI_DA)) } }
+        nenToiKenh = j.optBoolean("vgs_nen_toi_kenh", false)
         kenhChon.clear()
         j.optJSONArray("link_tiles")?.let { a -> (0 until a.length()).mapNotNull { zone.vgs.tvsach.dulieu.OKenh.tuDong(a.optString(it)) }.forEach { kenhChon.add(it) } }
         // Trình phát IPTV đang dùng (ô IPTV đầu tiên) để thêm kênh mới cũng mở bằng nó.
@@ -1247,6 +1257,7 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
         val kenh = kenhChon.filter { trangThai?.caiDat?.contains(it.goi) == true }
         if (kenh.isNotEmpty()) put("link_tiles", JSONArray(kenh.map { it.dong() }))
         put("dock_apps", JSONArray(kenh.map { GOI_KENH + it.slug } + dock.toList()))
+        if (nenToiKenh) put("vgs_nen_toi_kenh", true)
         if (tenChao.isNotBlank()) put("greeting_name", tenChao.trim())
         themeChon.ghiVao(this)
         if (anhNenRieng != null) { put("wallpaper", true); put("vgs_anh_rieng", true) }
@@ -1592,6 +1603,9 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
         tv.anhKenh = kenhChon.filter { trangThai?.caiDat?.contains(it.goi) == true }.mapNotNull { o ->
             val f = o.slug + ".jpg"
             // VTV1–9 của VTVgo có ảnh sẵn trong app; ô khác tải ảnh (thumbnail VTVgo, og:image FPT Play, tvg-logo IPTV).
+            // Nền tối: logo trong suốt của VTVgo trên nền tối; tải hỏng thì quay về ảnh như cũ.
+            val logo = if (o.goi == GOI_VTVGO && nenToiKenh) ds.firstOrNull { o.uri.endsWith("contentId=" + it.ma) }?.logo?.takeIf { it.isNotBlank() } else null
+            logo?.let { u -> io { zone.vgs.tvsach.dulieu.KenhVtvGo.taiLogoNenToi(u) } }?.let { return@mapNotNull f to it }
             val sanCo = if (o.goi == GOI_VTVGO) runCatching { io { ctx.assets.open("kenh/$f").readBytes() } }.getOrNull() else null
             val url = anhCuaO(o) ?: if (o.goi == GOI_VTVGO) ds.firstOrNull { o.uri.endsWith("contentId=" + it.ma) }?.anh else null
             (sanCo ?: url?.let { u -> io { zone.vgs.tvsach.dulieu.KenhVtvGo.taiAnh(u) } })?.let { f to it }

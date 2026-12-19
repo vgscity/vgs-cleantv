@@ -1,5 +1,15 @@
 [
  {
+  "ban": "4.1.16",
+  "ngay": "2026-12-19",
+  "vi": [
+   "Ô kênh VTVgo có thêm tuỳ chọn logo trên nền tối; Home sạch có dòng Bluetooth dưới Mạng (trên tivi có màn Bluetooth riêng); báo rõ hơn khi dọn không tắt được gói hoặc tivi không cho xem màn hình."
+  ],
+  "en": [
+   "VTVgo channel tiles can show the logo on a dark background; the clean Home gets a Bluetooth row under Network (on TVs with their own Bluetooth page); clearer messages when cleaning can't disable packages or the TV won't share its screen."
+  ]
+ },
+ {
   "ban": "4.1.15",
   "ngay": "2026-12-10",
   "vi": [

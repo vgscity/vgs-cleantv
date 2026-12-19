@@ -185,7 +185,7 @@
  },
  "settings_key_panel": {
   "ten": "Nút Cài đặt mở bảng nhanh",
-  "moTa": "Các nút trên mở một bảng cài đặt nhanh (Cài đặt tivi, Màn hình, Mạng, Ứng dụng, cài đặt Home sạch) thay vì Cài đặt của tivi."
+  "moTa": "Các nút trên mở một bảng cài đặt nhanh (Cài đặt tivi, Màn hình, Mạng, Bluetooth nếu tivi có, Ứng dụng, cài đặt Home sạch) thay vì Cài đặt của tivi."
  },
  "restore_key_services": {
   "ten": "Tự bật lại bắt phím remote",

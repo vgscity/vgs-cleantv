@@ -1,25 +1,25 @@
 {
  "app": {
-  "versionCode": 135,
-  "versionName": "4.1.15",
-  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.15.apk",
-  "co": 12748833,
-  "ghiChu": "Nút Home nhận đúng khi Home sạch mở đè trên tivi tự bật lại Home gốc; khoá trẻ em báo rõ hồ sơ hạn chế; ảnh nền riêng không bị che; báo lỗi ghi lý do cài Home sạch hỏng.",
-  "ghiChuEn": "Home button is recognised when the clean Home opens over a stock Home the TV brings back; Kids lock explains restricted profiles; your wallpaper is no longer covered; bug reports say why the clean Home failed to install.",
-  "ngay": "2026-12-10"
+  "versionCode": 136,
+  "versionName": "4.1.16",
+  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.16.apk",
+  "co": 12750709,
+  "ghiChu": "Ô kênh VTVgo có thêm tuỳ chọn logo trên nền tối; Home sạch có dòng Bluetooth dưới Mạng (trên tivi có màn Bluetooth riêng); báo rõ hơn khi dọn không tắt được gói hoặc tivi không cho xem màn hình.",
+  "ghiChuEn": "VTVgo channel tiles can show the logo on a dark background; the clean Home gets a Bluetooth row under Network (on TVs with their own Bluetooth page); clearer messages when cleaning can't disable packages or the TV won't share its screen.",
+  "ngay": "2026-12-19"
  },
  "duLieu": {
   "du-lieu.json": {
    "phienBan": "56b0daab8f85d216",
    "url": "/ota/du-lieu.json",
    "co": 3270148,
-   "tuBan": 135
+   "tuBan": 136
   },
   "tvhome.apk": {
-   "phienBan": "c1e49c4a0031330f",
+   "phienBan": "05485715312ae2c2",
    "url": "/ota/tvhome.apk",
-   "co": 725069,
-   "tuBan": 135
+   "co": 726001,
+   "tuBan": 136
   }
  }
 }

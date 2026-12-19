@@ -579,7 +579,7 @@
 "moTa": "Those buttons open a small quick settings panel (TV settings, Display, Network, Apps, Launcher settings) instead of the TV's Settings",
 "canThan": true,
 "ten": "Nút Cài đặt mở bảng nhanh",
-"moTaVi": "Các nút trên mở một bảng cài đặt nhanh (Cài đặt tivi, Màn hình, Mạng, Ứng dụng, cài đặt Home sạch) thay vì Cài đặt của tivi."
+"moTaVi": "Các nút trên mở một bảng cài đặt nhanh (Cài đặt tivi, Màn hình, Mạng, Bluetooth nếu tivi có, Ứng dụng, cài đặt Home sạch) thay vì Cài đặt của tivi."
 },
 {
 "khoa": "settings_button_panel",
