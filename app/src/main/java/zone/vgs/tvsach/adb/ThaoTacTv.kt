@@ -217,6 +217,25 @@ class ThaoTacTv(private val adb: KetNoiAdb, private val kho: KhoSaoLuu) {
         "\n# nut-app\n" + s.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n").take(1100)
     }.getOrDefault("")
 
+    /**
+     * 4.1.17 (khách Sony BF1 22/11/2026: mất mạng sau khi tivi ngủ dậy; báo cáo cũ không có gì về mạng): DNS, sóng, tốc độ
+     * kết nối, app tạo mạng Wi-Fi, Android có thấy internet không, giờ tivi. Chỉ gửi bản tóm tắt của [tomTatMang], không có tên Wi-Fi,
+     * IP, MAC.
+     */
+    fun chanDoanMang(): String = runCatching {
+        val dns = sh("settings get global private_dns_mode").trim()
+        val host = sh("settings get global private_dns_specifier").trim()
+        val wifi = runCatching { sh("dumpsys wifi") }.getOrDefault("")
+        // Đếm ngay trên tivi: dòng NetworkAgentInfo có tên Wi-Fi và IP, không kéo về. Không đọc /sys/class/net (Android 14 chặn).
+        // [^_]: bỏ EVER_VALIDATED (từng có internet), chỉ tính mạng ĐANG có internet.
+        fun dem(mau: String) = runCatching { sh("dumpsys connectivity 2>/dev/null | grep 'NetworkAgentInfo' | grep -c '$mau'").trim() }.getOrDefault("")
+        val lan = dem("Transports: ETHERNET")
+        val net = dem("Transports:.*[^_]VALIDATED")
+        // Giờ tivi (giây), so với lúc máy chủ nhận: đồng hồ sai thì Android báo không có internet dù Wi-Fi vẫn nối (thử 20/12/2026).
+        val gio = runCatching { sh("date +%s").trim() }.getOrDefault("")
+        "\n# mang\n" + tomTatMang(dns, host, wifi, lan, net, gio)
+    }.getOrDefault("")
+
     fun homeHienTai(): String = sh(HOME_QUERY).lines().lastOrNull { it.isNotBlank() }?.trim() ?: ""
 
     fun chupManHinh(): ByteArray = adb.chupPng()
@@ -1626,6 +1645,35 @@ class ThaoTacTv(private val adb: KetNoiAdb, private val kho: KhoSaoLuu) {
             val trung = khoi.filter { it.contains("SSID: \"$ssid\"") }
             val cua = trung.singleOrNull() ?: return ""
             return Regex("""cname=([^ \n]+)""").find(cua)?.groupValues?.get(1) ?: ""
+        }
+
+        /**
+         * Tóm tắt mạng gửi kèm báo lỗi. Chỉ ghép số và từ khoá cố định, không chép nguyên chữ nào của tivi: tên Wi-Fi, IP, MAC,
+         * tên máy chủ DNS riêng (NextDNS có mã cá nhân trong tên) không bao giờ lọt ra.
+         */
+        fun tomTatMang(dnsMode: String, dnsHost: String, dumpWifi: String, soMangLan: String, soMangCoInternet: String, gioTv: String): String {
+            val mode = dnsMode.takeIf { it in setOf("off", "opportunistic", "hostname") } ?: "mac-dinh"
+            val may = when {
+                dnsHost.isBlank() || dnsHost == "null" -> "khong"
+                dnsHost == "dns.adguard-dns.com" -> "adguard"
+                else -> "khac"
+            }
+            // Bỏ phần trong nháy (tên Wi-Fi) trước khi tìm số.
+            val info = dumpWifi.lines().firstOrNull { it.contains("mWifiInfo") }?.replace(Regex("\"[^\"]*\""), "") ?: ""
+            fun so(mau: String) = Regex(mau).find(info)?.groupValues?.get(1) ?: "?"
+            val rssi = so("""RSSI: (-?\d{1,4})\b""")
+            // -127: không nối Wi-Fi.
+            val wifi = if (rssi == "?" || rssi == "-127") "khong"
+                else "song=$rssi toc-do=${so("""(?<!Tx )(?<!Rx )(?<!Supported )Link speed: (-?\d{1,5})\s?Mbps""")} tan-so=${so("""Frequency: (\d{4,5})\s?MHz""")}"
+            val chu = chuWifiDangDung(dumpWifi)
+            val chuGhi = when {
+                chu.isNullOrBlank() -> "khong-ro"
+                chu.contains("setupwraith") -> "setupwraith"
+                chu.contains("settings") || chu.startsWith("android.uid.system") -> "cai-dat"
+                else -> "khac"
+            }
+            fun coKhong(n: String) = n.toIntOrNull()?.let { if (it > 0) "co" else "khong" } ?: "khong-ro"
+            return "dns=$mode may-chu=$may\nwifi: $wifi chu=$chuGhi\nlan=${coKhong(soMangLan)}\ninternet=${coKhong(soMangCoInternet)} gio-tivi=${gioTv.toLongOrNull() ?: "?"}"
         }
 
         /** Lỗi kiểu kết nối ADB đã đứt (libadb: "connect() must be called first", luồng đóng, mạng reset). */

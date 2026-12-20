@@ -1,5 +1,15 @@
 [
  {
+  "ban": "4.1.17",
+  "ngay": "2026-12-20",
+  "vi": [
+   "Báo lỗi gửi từ app có thêm tình trạng mạng (DNS, sóng, tốc độ kết nối, giờ tivi; không gửi tên Wi-Fi hay IP); trên tivi Sony Google TV, app hỏi lại trước khi tắt setupwraith vì gói này có thể liên quan đến lỗi mất mạng."
+  ],
+  "en": [
+   "Reports sent from the app now include network status (DNS, signal, link speed, TV clock; never the Wi-Fi name or IP); on Sony Google TV, the app asks before disabling setupwraith, which may be linked to lost connections."
+  ]
+ },
+ {
   "ban": "4.1.16",
   "ngay": "2026-12-19",
   "vi": [

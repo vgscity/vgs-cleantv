@@ -881,12 +881,31 @@ private fun ManChonGoi(vm: PhienLamViec) {
             }
         }
         var hoi by remember { mutableStateOf(false) }
+        var hoiSony by remember { mutableStateOf(false) }
         Column(Modifier.background(Nen).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            NutChinh(t("Sao lưu & dọn $so gói", "Back up & clean $so packages"), enabled = !vm.dangBan && so > 0, icon = Icons.Rounded.CleaningServices) { hoi = true }
+            NutChinh(t("Sao lưu & dọn $so gói", "Back up & clean $so packages"), enabled = !vm.dangBan && so > 0, icon = Icons.Rounded.CleaningServices) {
+                if (vm.canhBaoMangSony()) hoiSony = true else hoi = true
+            }
             NutXemLenh { vm.lenhDon() }
             if (!vm.khongCaiHome) NutPhu(if (vm.daCoHomeSach) t("Bỏ qua, chỉ đổi giao diện", "Skip, just change the theme") else t("Bỏ qua, chỉ cài Home sạch", "Skip, just install the clean Home"),
                 Icons.Rounded.Home, enabled = !vm.dangBan) { vm.boQuaDon() }
         }
+        if (hoiSony) AlertDialog(
+            onDismissRequest = { hoiSony = false }, containerColor = The1,
+            icon = { Icon(Icons.Rounded.Warning, null, tint = Cam) },
+            title = { Text(t("Tivi Sony: cân nhắc giữ setupwraith", "Sony TV: consider keeping setupwraith")) },
+            text = {
+                Text(t("Có chủ tivi Sony báo mất mạng sau khi tivi ngủ rồi bật lại, dù Wi-Fi vẫn báo đã kết nối. Gói này đang bị nghi, chưa chắc chắn.\n\nGiữ lại: tránh được rủi ro đó, nhưng Home gốc có thể hiện lại.\nVẫn tắt: nếu sau này mất mạng, vào \"Bật lại từng app\" bật lại ${KeHoach.SETUPWRAITH}.",
+                    "Some Sony owners lost their connection after the TV slept and woke, even though Wi-Fi still showed as connected. This package is suspected, not confirmed.\n\nKeep it: avoids that risk, but the original Home may come back.\nDisable it: if the connection drops later, turn ${KeHoach.SETUPWRAITH} back on under \"Re-enable single apps\"."))
+            },
+            confirmButton = { TextButton(onClick = { vm.chon[KeHoach.SETUPWRAITH] = false; hoiSony = false; hoi = vm.soDaChon() > 0 }) { Text(t("Giữ lại", "Keep it"), fontWeight = FontWeight.SemiBold) } },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { hoiSony = false; hoi = true }) { Text(t("Vẫn tắt", "Disable it"), color = Cam) }
+                    TextButton(onClick = { hoiSony = false }) { Text(t("Thôi", "Cancel")) }
+                }
+            },
+        )
         val nenGiu = vm.muc.filter { vm.chon[it.pkg] == true && KeHoach.nenGiu(it) }
         if (hoi && nenGiu.isNotEmpty()) AlertDialog(
             onDismissRequest = { hoi = false }, containerColor = The1,
@@ -2087,10 +2106,10 @@ private fun TheGuiDanhSach(vm: PhienLamViec, baoLoi: Boolean = false) {
             NutPhu(t("Gửi lần nữa", "Send again"), Icons.Rounded.Refresh) { vm.dsDaGui = false; vm.dsHoiEmail = false }
             return@The
         }
-        if (baoLoi) Phu(t("Gặp lỗi trên tivi này? Gửi cho VGS model tivi, gói đang tắt và chẩn đoán Home (Home mặc định, khởi động, nút Home) đọc từ chính tivi, không cần điện thoại. Không gửi tên hay danh sách app bạn cài; ghi email nếu muốn VGS trả lời.",
-            "Something wrong on this TV? Send VGS the model, the packages that are off and the Home diagnostics (default Home, boot, Home button) read from the TV itself, no phone needed. No name or app list; add an email if you want a reply."))
-        else Phu(t("Gửi cho VGS model tivi và danh sách gói đang tắt, để làm mẫu cho người dùng cùng dòng tivi. Không gửi tên, email hay danh sách app bạn cài, trừ khi bạn tự ghi chỗ liên hệ.",
-            "Send VGS this TV's model and the packages that are off, to build a list for owners of the same TV. No name, email or app list — unless you add a contact."))
+        if (baoLoi) Phu(t("Gặp lỗi trên tivi này? Gửi cho VGS model tivi, gói đang tắt và chẩn đoán Home (Home mặc định, khởi động, nút Home), chẩn đoán mạng (DNS, sóng, tốc độ kết nối, giờ tivi) đọc từ chính tivi, không cần điện thoại. Không gửi tên Wi-Fi, địa chỉ IP, tên hay danh sách app bạn cài; ghi email nếu muốn VGS trả lời.",
+            "Something wrong on this TV? Send VGS the model, the packages that are off, the Home diagnostics (default Home, boot, Home button) and the network status (DNS, signal, link speed, clock) read from the TV itself, no phone needed. No Wi-Fi name, IP address, name or app list; add an email if you want a reply."))
+        else Phu(t("Gửi cho VGS model tivi, danh sách gói đang tắt và chẩn đoán Home, mạng (DNS, sóng, tốc độ kết nối, giờ tivi), để làm mẫu cho người dùng cùng dòng tivi. Không gửi tên Wi-Fi, địa chỉ IP, tên, email hay danh sách app bạn cài, trừ khi bạn tự ghi chỗ liên hệ.",
+            "Send VGS this TV's model, the packages that are off and the Home and network status (DNS, signal, link speed, clock), to build a list for owners of the same TV. No Wi-Fi name, IP address, name, email or app list — unless you add a contact."))
         Text(if (baoLoi) t("Tivi lúc này:", "Right now the TV:") else t("Dùng thử rồi, tivi chạy:", "After trying it, the TV:"), fontSize = 14.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ChonChip(t("Ổn hết", "Works fine"), vm.dsDanhGia == "on") { vm.dsDanhGia = "on" }

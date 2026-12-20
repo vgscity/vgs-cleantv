@@ -758,6 +758,10 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
 
     // ---------- Tắt gói ----------
 
+    /** Sony Google TV mà đang tích setupwraith: hỏi trước khi dọn (4.1.17). */
+    fun canhBaoMangSony(): Boolean = chon[KeHoach.SETUPWRAITH] == true &&
+        KeHoach.sonyGoogleTv(thongTin?.manufacturer ?: "", thongTin?.brand ?: "", trangThai?.caiDat ?: emptySet())
+
     fun batDauTat() = chay(t("Đang sao lưu…", "Backing up…")) {
         val info = thongTin ?: return@chay
         if (chanKhongPhaiTivi) return@chay
@@ -923,8 +927,8 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
             .put("giu", org.json.JSONArray((ketQua?.boQua ?: emptyList()).map { it.first }))
         // Gửi từ app chạy trên tivi (29/10/2026): đánh dấu để biết không có điện thoại nào trong cuộc.
         val tuTv = if (zone.vgs.tvsach.ManHinh.laTv) "# app-tren-tivi\n" else ""
-        // Phần nút app (4.1.4) đặt cuối nhưng chừa chỗ: phần Home cắt bớt để cả gói vừa 4500 ký tự máy chủ giữ.
-        val nutApp = io { tv.chanDoanNutApp() }
+        // Phần mạng (4.1.17) và nút app (4.1.4) đặt cuối nhưng chừa chỗ: phần Home cắt bớt để cả gói vừa 4500 ký tự máy chủ giữ.
+        val nutApp = io { tv.chanDoanMang() + tv.chanDoanNutApp() }
         du.put("chanDoan", (tuTv + io { tv.chanDoanHome(goiHome) } + "\n# phim-home " + phimHomeGhi).take(4500 - nutApp.length) + nutApp)
         val ok = io { zone.vgs.tvsach.Dem.guiDanhSach(ctx, du) }
         if (!ok) error(t("Chưa gửi được (mạng?). Thử lại sau nhé.", "Couldn't send (network?). Try again later."))

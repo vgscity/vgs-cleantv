@@ -170,7 +170,7 @@ data class ThongTinTv(
 
 /** Tên dễ đọc cho các app hay gặp (shell không lấy được nhãn app). */
 val TEN_APP = mapOf(
-    // Hành động của launcher (app_keys), không phải gói: gán nút remote mở màn đa nhiệm (góp ý Sony vuloan74 21/11/2026).
+    // Hành động của launcher (app_keys), không phải gói: gán nút remote mở màn đa nhiệm (góp ý khách Sony 21/11/2026).
     "recents" to "Đa nhiệm (app gần đây)",
     // Hành động "library": mở Home sạch kèm Thư viện app (góp ý cuongg16h4 22/11/2026).
     "library" to "Thư viện app",

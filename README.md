@@ -64,7 +64,7 @@
 - **Khoá trẻ em**: hẹn giờ khoá tivi theo ngày trong tuần, mã PIN 4 số mở 60 phút, che cả HDMI và chặn remote.
 - DNS chặn quảng cáo AdGuard (tuỳ chọn), xem màn hình tivi trên điện thoại, nhớ danh sách tivi đã dọn, dòng RAM / ROM của tivi.
 - Chạy trên **điện thoại Android** hoặc **ngay trên tivi** (cho người dùng iPhone). Tự cập nhật, song ngữ Việt / Anh.
-- Tivi chưa chạy đúng thì bấm **"Gửi danh sách gói cho VGS"**: gửi model, các gói đang tắt và vài dòng chẩn đoán Home để sửa cho đúng mẫu.
+- Tivi chưa chạy đúng thì bấm **"Gửi danh sách gói cho VGS"**: gửi model, các gói đang tắt và vài dòng chẩn đoán Home, mạng (DNS, sóng, tốc độ kết nối, giờ tivi; không có tên Wi-Fi hay IP) để sửa cho đúng mẫu.
 
 ### Dựng từ mã nguồn
 Cần JDK 17 và Android SDK (compileSdk 35).
@@ -105,7 +105,7 @@ Bản dựng tái tạo được: hai lần dựng sạch cùng mã nguồn ra c
 | `web/` | Trang tiếng Anh, file cập nhật (`cap-nhat.json`), nhật ký (`nhat-ky.json`) |
 
 ### Dữ liệu thu thập
-Chỉ số liệu ẩn danh: một mã máy ngẫu nhiên do app tự sinh, số bản app, tên mẫu tivi, số gói đã tắt, gửi khi mở app (mỗi ngày một lần), cập nhật, dọn xong, cài Home sạch. **Không** gửi email, tên, danh sách app, IP hay vị trí. Riêng nút "Gửi danh sách gói cho VGS" ở màn cuối chỉ chạy khi bạn tự bấm (model tivi, các gói đang tắt, đánh giá, ghi chú). Xem `app/src/main/java/zone/vgs/tvsach/Dem.kt` và `dem/src/index.js`.
+Chỉ số liệu ẩn danh: một mã máy ngẫu nhiên do app tự sinh, số bản app, tên mẫu tivi, số gói đã tắt, gửi khi mở app (mỗi ngày một lần), cập nhật, dọn xong, cài Home sạch. **Không** gửi email, tên, danh sách app, IP hay vị trí. Riêng nút "Gửi danh sách gói cho VGS" ở màn cuối chỉ chạy khi bạn tự bấm (model tivi, các gói đang tắt, chẩn đoán Home và mạng, đánh giá, ghi chú). Xem `app/src/main/java/zone/vgs/tvsach/Dem.kt` và `dem/src/index.js`.
 
 ### Đóng góp
 Báo lỗi, xin hỗ trợ tivi mới: [vgs.zone/gop-y](https://vgs.zone/gop-y) (mục "App CleanTV") hoặc mở Issue. Danh sách tivi mới nên gửi thẳng cho [CleanYourTV](https://github.com/Gathin23/cleanyourtv) để mọi người cùng dùng; CleanTV tự lấy về.
@@ -151,7 +151,7 @@ Báo lỗi, xin hỗ trợ tivi mới: [vgs.zone/gop-y](https://vgs.zone/gop-y) 
 - **Kids lock**: weekday lock periods, a 4-digit PIN unlocks for 60 minutes, covers HDMI and blocks the remote.
 - Optional AdGuard DNS, view the TV screen on the phone, remembers every TV you cleaned, the TV's RAM / storage at a glance.
 - Runs on an **Android phone** or **on the TV itself** (for iPhone users). Self-updating, Vietnamese / English.
-- If a TV misbehaves, **"Send package list to VGS"** sends the model, the disabled packages and a short Home diagnosis so the fix fits that model.
+- If a TV misbehaves, **"Send package list to VGS"** sends the model, the disabled packages and a short Home and network diagnosis (DNS, signal, link speed, TV clock; no Wi-Fi name or IP) so the fix fits that model.
 
 ### Build
 JDK 17 + Android SDK (compileSdk 35): `scripts/dung-launcher.sh`, then `./gradlew assembleRelease`. Without `ky.properties` the release APK is signed with the debug key. Code identifiers are in Vietnamese.
@@ -163,7 +163,7 @@ reproducible: `scripts/so-ban-dung.sh CleanTV-x.y.z.apk` rebuilds from the match
 (the nested `khoa.apk` too) is identical, ignoring the signature, since yours uses your own key.
 
 ### Privacy
-Anonymous counts only (a random app-generated ID, app version, TV model, number of packages disabled). No email, name, app list, IP or location. The "Send package list to VGS" button on the last screen only sends when you tap it (TV model, disabled packages, your rating and note). See `Dem.kt` and `dem/src/index.js`.
+Anonymous counts only (a random app-generated ID, app version, TV model, number of packages disabled). No email, name, app list, IP or location. The "Send package list to VGS" button on the last screen only sends when you tap it (TV model, disabled packages, Home and network diagnosis, your rating and note). See `Dem.kt` and `dem/src/index.js`.
 
 ---
 

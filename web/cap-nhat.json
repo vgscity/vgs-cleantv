@@ -1,25 +1,25 @@
 {
  "app": {
-  "versionCode": 136,
-  "versionName": "4.1.16",
-  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.16.apk",
-  "co": 12750709,
-  "ghiChu": "Ô kênh VTVgo có thêm tuỳ chọn logo trên nền tối; Home sạch có dòng Bluetooth dưới Mạng (trên tivi có màn Bluetooth riêng); báo rõ hơn khi dọn không tắt được gói hoặc tivi không cho xem màn hình.",
-  "ghiChuEn": "VTVgo channel tiles can show the logo on a dark background; the clean Home gets a Bluetooth row under Network (on TVs with their own Bluetooth page); clearer messages when cleaning can't disable packages or the TV won't share its screen.",
-  "ngay": "2026-12-19"
+  "versionCode": 137,
+  "versionName": "4.1.17",
+  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.17.apk",
+  "co": 12767093,
+  "ghiChu": "Báo lỗi gửi từ app có thêm tình trạng mạng (DNS, sóng, tốc độ kết nối, giờ tivi; không gửi tên Wi-Fi hay IP); trên tivi Sony Google TV, app hỏi lại trước khi tắt setupwraith vì gói này có thể liên quan đến lỗi mất mạng.",
+  "ghiChuEn": "Reports sent from the app now include network status (DNS, signal, link speed, TV clock; never the Wi-Fi name or IP); on Sony Google TV, the app asks before disabling setupwraith, which may be linked to lost connections.",
+  "ngay": "2026-12-20"
  },
  "duLieu": {
   "du-lieu.json": {
    "phienBan": "56b0daab8f85d216",
    "url": "/ota/du-lieu.json",
    "co": 3270148,
-   "tuBan": 136
+   "tuBan": 137
   },
   "tvhome.apk": {
    "phienBan": "05485715312ae2c2",
    "url": "/ota/tvhome.apk",
    "co": 726001,
-   "tuBan": 136
+   "tuBan": 137
   }
  }
 }

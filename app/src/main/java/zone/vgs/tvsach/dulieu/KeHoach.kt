@@ -96,6 +96,16 @@ object KeHoach {
      * kể cả khi danh sách đúng mẫu có. Sony seeds.iot / Shield ask = điều khiển nhà thông minh (Google Home, Alexa).
      */
     private val GOOGLE_HOME = Regex("""^com\.google\.android\.apps\.mediashell$|chromecast|googlecast|seeds\.iot|shield\.ask|^com\.google\.android\.tungsten\.setupwraith$""")
+
+    const val SETUPWRAITH = "com.google.android.tungsten.setupwraith"
+
+    /**
+     * Sony chạy Google TV (có launcherx). 4.1.17: khách BRAVIA BF1 mất mạng sau khi tivi ngủ dậy, đặt lại xuất xưởng thì
+     * hết, dọn lại thì bị; nghi setupwraith, chưa chứng minh được, nên chỉ cảnh báo chứ không chặn.
+     */
+    fun sonyGoogleTv(hang: String, nhan: String, caiDat: Set<String>): Boolean =
+        (hang.trim().equals("sony", true) || nhan.trim().equals("sony", true)) && "com.google.android.apps.tv.launcherx" in caiDat
+
     fun laGoiGoogleHome(pkg: String) = GOOGLE_HOME.containsMatchIn(pkg)
 
     /**

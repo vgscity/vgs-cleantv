@@ -90,4 +90,10 @@ class KeHoachTest {
         assertFalse("chưa có Home sạch: để chủ nhà chọn", chon("com.google.android.tvlauncher", setOf(pw)))
         assertFalse("không có màn HOME (vd trình duyệt tên ...launcher): không tích", chon("com.gathin.tvhome", emptySet()))
     }
+
+    @Test fun canhBaoSetupwraith_chiSonyGoogleTv() {
+        val gtv = setOf("com.google.android.apps.tv.launcherx", KeHoach.SETUPWRAITH)
+        assertTrue(KeHoach.sonyGoogleTv("Sony", "Sony", gtv)); assertTrue(KeHoach.sonyGoogleTv("", "SONY", gtv))
+        assertFalse(KeHoach.sonyGoogleTv("TCL", "TCL", gtv)); assertFalse(KeHoach.sonyGoogleTv("Sony", "Sony", setOf("com.google.android.tvlauncher")))
+    }
 }
