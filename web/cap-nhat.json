@@ -1,25 +1,25 @@
 {
  "app": {
-  "versionCode": 137,
-  "versionName": "4.1.17",
-  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.17.apk",
-  "co": 12767093,
-  "ghiChu": "Báo lỗi gửi từ app có thêm tình trạng mạng (DNS, sóng, tốc độ kết nối, giờ tivi; không gửi tên Wi-Fi hay IP); trên tivi Sony Google TV, app hỏi lại trước khi tắt setupwraith vì gói này có thể liên quan đến lỗi mất mạng.",
-  "ghiChuEn": "Reports sent from the app now include network status (DNS, signal, link speed, TV clock; never the Wi-Fi name or IP); on Sony Google TV, the app asks before disabling setupwraith, which may be linked to lost connections.",
-  "ngay": "2026-12-20"
+  "versionCode": 138,
+  "versionName": "4.1.18",
+  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.18.apk",
+  "co": 12770625,
+  "ghiChu": "Home sạch: bảng cài đặt nhanh có thêm dòng \"Tắt hình, vẫn nghe tiếng\" — tắt màn hình mà nhạc vẫn phát, bấm nút bất kỳ để hiện lại.",
+  "ghiChuEn": "Clean Home: the quick settings panel gains \"Picture off, sound on\" — the screen goes dark while audio keeps playing; press any button to bring it back.",
+  "ngay": "2026-12-22"
  },
  "duLieu": {
   "du-lieu.json": {
    "phienBan": "56b0daab8f85d216",
    "url": "/ota/du-lieu.json",
    "co": 3270148,
-   "tuBan": 137
+   "tuBan": 138
   },
   "tvhome.apk": {
-   "phienBan": "05485715312ae2c2",
+   "phienBan": "b9750304d103f87d",
    "url": "/ota/tvhome.apk",
-   "co": 726001,
-   "tuBan": 137
+   "co": 727765,
+   "tuBan": 138
   }
  }
 }

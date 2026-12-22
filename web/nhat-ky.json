@@ -1,5 +1,15 @@
 [
  {
+  "ban": "4.1.18",
+  "ngay": "2026-12-22",
+  "vi": [
+   "Home sạch: bảng cài đặt nhanh có thêm dòng \"Tắt hình, vẫn nghe tiếng\" — tắt màn hình mà nhạc vẫn phát, bấm nút bất kỳ để hiện lại."
+  ],
+  "en": [
+   "Clean Home: the quick settings panel gains \"Picture off, sound on\" — the screen goes dark while audio keeps playing; press any button to bring it back."
+  ]
+ },
+ {
   "ban": "4.1.17",
   "ngay": "2026-12-20",
   "vi": [

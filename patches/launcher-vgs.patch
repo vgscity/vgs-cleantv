@@ -869,8 +869,21 @@ index e9cfccd91..9874b60d7 100644
      private static JSONObject read(File file) {
          if (file == null || !file.isFile()) return null;
          if (file.length() > 64 * 1024) {
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/GamepadPassthrough.java b/launcher/app/src/main/java/com/gathin/tvhome/GamepadPassthrough.java
+index 58aa2f972..158b0b944 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/GamepadPassthrough.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/GamepadPassthrough.java
+@@ -99,6 +99,8 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
+         if (filter == filtering) return;
+         // Without the flag no more keys come, the UP of a button held right now included.
+         if (!filter) {
++            // CleanTV/VGS 4.1.18: no key could take the black layer away now.
++            if (service instanceof HomeKeyService) ((HomeKeyService) service).hideBlank();
+             RemoteKeys.release(service);
+             // consume_volume_keys: the held key's UP will not come either, so end its repeat too.
+             VolumeKeys.stop();
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
-index 8ec064c11..c2d39796b 100644
+index 8ec064c11..159d04014 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
 @@ -78,6 +78,12 @@ public class HomeKeyService extends AccessibilityService {
@@ -886,7 +899,7 @@ index 8ec064c11..c2d39796b 100644
      /** power_on_home: the Live TV package to send back to Home, empty when off; armed until this uptime or a key. */
      private String powerOnLiveTv = "";
      private long powerOnUntil;
-@@ -86,10 +92,97 @@ public class HomeKeyService extends AccessibilityService {
+@@ -86,10 +92,191 @@ public class HomeKeyService extends AccessibilityService {
      /** app_keys "front:" entries; the package in front goes to RemoteKeys.frontPackage, for both helpers. */
      private Map<Integer, String> frontAppKeys = Collections.emptyMap();
      private Map<Integer, String> frontAppScancodes = Collections.emptyMap();
@@ -946,6 +959,100 @@ index 8ec064c11..c2d39796b 100644
 +        return s != null && Build.VERSION.SDK_INT >= 28 && s.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
 +    }
 +
++    /**
++     * CleanTV/VGS 4.1.18: the quick panel's "Picture off, sound on" row (feedback 12/12/2026: music from YouTube with
++     * the screen dark; the Sleep button puts the whole TV in standby, which stops the music). A black accessibility
++     * overlay over the app that is playing: the app keeps running under it, as the brightness add-on's dim layer does.
++     * It asks for the lowest backlight too, which some TVs honour. Any key but volume takes it away (that key does
++     * nothing else), and so do standby and key filtering stopping, so the screen can never stay black with no key to
++     * bring it back.
++     */
++    private android.view.View blank;
++    /** The key that took the black layer away, swallowed until its release. */
++    private int unblankKey;
++    private BroadcastReceiver blankOffReceiver;
++
++    /** Whether the panel may offer the row: the helper is bound and sees the remote's keys now. */
++    static boolean canBlank() {
++        HomeKeyService s = running;
++        if (s == null) return false;
++        AccessibilityServiceInfo info = s.getServiceInfo();
++        return info != null && (info.flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0;
++    }
++
++    static boolean blankScreen() {
++        HomeKeyService s = running;
++        return s != null && canBlank() && s.showBlank();
++    }
++
++    private boolean showBlank() {
++        if (blank != null) return true;
++        android.view.WindowManager wm = getSystemService(android.view.WindowManager.class);
++        if (wm == null) return false;
++        android.view.View v = new android.view.View(this);
++        v.setBackgroundColor(android.graphics.Color.BLACK);
++        android.view.WindowManager.LayoutParams lp = new android.view.WindowManager.LayoutParams(
++                android.view.WindowManager.LayoutParams.MATCH_PARENT, android.view.WindowManager.LayoutParams.MATCH_PARENT,
++                android.view.WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
++                android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
++                        | android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
++                        | android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
++                        | android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
++                        | android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN,
++                android.graphics.PixelFormat.OPAQUE);
++        lp.screenBrightness = 0f;
++        try {
++            wm.addView(v, lp);
++        } catch (RuntimeException refused) {
++            return false;
++        }
++        blank = v;
++        unblankKey = 0;
++        blankOffReceiver = new BroadcastReceiver() {
++            @Override
++            public void onReceive(Context context, Intent intent) {
++                hideBlank();
++            }
++        };
++        registerReceiver(blankOffReceiver, new IntentFilter(Intent.ACTION_SCREEN_OFF));
++        return true;
++    }
++
++    void hideBlank() {
++        if (blankOffReceiver != null) {
++            try {
++                unregisterReceiver(blankOffReceiver);
++            } catch (IllegalArgumentException ignored) {
++            }
++            blankOffReceiver = null;
++        }
++        if (blank == null) return;
++        try {
++            getSystemService(android.view.WindowManager.class).removeView(blank);
++        } catch (RuntimeException ignored) {
++        }
++        blank = null;
++    }
++
++    /** True when the key is the one that took the black layer away, or takes it away now. */
++    private boolean unblankKey(KeyEvent event) {
++        int code = event.getKeyCode();
++        if (unblankKey != 0) {
++            if (code == unblankKey) {
++                if (event.getAction() == KeyEvent.ACTION_UP) unblankKey = 0;
++                return true;
++            }
++            if (event.getAction() == KeyEvent.ACTION_DOWN) unblankKey = 0;
++        }
++        if (blank == null || event.getAction() != KeyEvent.ACTION_DOWN) return false;
++        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN
++                || code == KeyEvent.KEYCODE_VOLUME_MUTE) return false;
++        hideBlank();
++        if (code == KeyEvent.KEYCODE_POWER || code == KeyEvent.KEYCODE_SLEEP || code == KeyEvent.KEYCODE_WAKEUP) return false;
++        unblankKey = code;
++        return true;
++    }
++
 +    /** CleanTV/VGS 4.1.11: recents_button — open the TV's recent apps, as the "recents" action word does. */
 +    static boolean recentsNow() {
 +        HomeKeyService s = running;
@@ -984,7 +1091,7 @@ index 8ec064c11..c2d39796b 100644
      /** Stops key filtering while a game controller is connected or after a volume change; null unless gamepad_passthrough or volume_pauses_filter, and key_filter, or before the unlock. */
      private GamepadPassthrough gamepads;
      /** Screen-off receiver while guard_off_in_standby is set; null otherwise. */
-@@ -99,10 +192,73 @@ public class HomeKeyService extends AccessibilityService {
+@@ -99,10 +286,73 @@ public class HomeKeyService extends AccessibilityService {
      /** The bound helper, so the opt-in broadcast can arm it without waiting for a new connection. */
      static HomeKeyService running;
  
@@ -1058,7 +1165,13 @@ index 8ec064c11..c2d39796b 100644
          settingsScancodes = getResources().getIntArray(R.array.settings_key_scancodes);
          // The service is directBootAware: Android 11 skips a service that is not while the user is still
          // locked at boot, writes accessibility_enabled=0 and, on TCL G03 firmware, never binds it after the
-@@ -149,6 +305,7 @@ public class HomeKeyService extends AccessibilityService {
+@@ -144,11 +394,13 @@ public class HomeKeyService extends AccessibilityService {
+     @Override
+     public void onDestroy() {
+         if (running == this) running = null;
++        hideBlank();
+         handler.removeCallbacks(recheckRedirect);
+         RemoteKeys.frontPackage = "";
          RemoteKeys.release(this);
          stopWaitingForUnlock();
          if (screenOnReceiver != null) unregisterReceiver(screenOnReceiver);
@@ -1066,7 +1179,7 @@ index 8ec064c11..c2d39796b 100644
          if (standbyExit != null) {
              try {
                  unregisterReceiver(standbyExit);
-@@ -190,7 +347,11 @@ public class HomeKeyService extends AccessibilityService {
+@@ -190,7 +442,11 @@ public class HomeKeyService extends AccessibilityService {
          GuardKeep.stepOut(this);
      }
  
@@ -1078,7 +1191,7 @@ index 8ec064c11..c2d39796b 100644
          // Keycodes and the panel choice can also come from a theme; theme.sh restarts this service.
          Config config = Config.load(this);
          // restore_key_services: note that this helper runs, so Home can put it back after a force stop. Here, not
-@@ -237,6 +398,12 @@ public class HomeKeyService extends AccessibilityService {
+@@ -237,6 +493,12 @@ public class HomeKeyService extends AccessibilityService {
          powerOnLiveTv = config.powerOnHome && !config.bootToLiveTv && !config.liveTvPackage.equals(openOnStart)
                  ? config.liveTvPackage : "";
          powerOnAlways = config.powerOnHomeAlways && !config.bootToLiveTv && openOnStart.isEmpty();
@@ -1091,7 +1204,7 @@ index 8ec064c11..c2d39796b 100644
          if (!powerOnLiveTv.isEmpty() || powerOnAlways) {
              armPowerOnHome();
          } else if (screenOnReceiver != null) {
-@@ -255,11 +422,14 @@ public class HomeKeyService extends AccessibilityService {
+@@ -255,11 +517,14 @@ public class HomeKeyService extends AccessibilityService {
              setServiceInfo(info);
          }
          if (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty()) probeAtBoot();
@@ -1108,11 +1221,12 @@ index 8ec064c11..c2d39796b 100644
      }
  
      /** A tap's target: the "front:" entry while the button's own app is already in front, else the usual one. */
-@@ -281,6 +451,24 @@ public class HomeKeyService extends AccessibilityService {
+@@ -281,6 +546,25 @@ public class HomeKeyService extends AccessibilityService {
  
      @Override
      protected boolean onKeyEvent(KeyEvent event) {
 +        if (event.getAction() == KeyEvent.ACTION_DOWN) lastKeyAt = SystemClock.elapsedRealtime();
++        if (unblankKey(event)) return true;
 +        // CleanTV/VGS: learn_key — CleanTV's "Detect a remote button" armed this; the next key press is logged for the app to
 +        // read over ADB (logcat tag CleanTVKey) and swallowed with its release, so it does not also act on the TV.
 +        if (learnUntil != 0 && event.getAction() == KeyEvent.ACTION_DOWN) {
@@ -1133,7 +1247,7 @@ index 8ec064c11..c2d39796b 100644
          // power_on_home: the first key after power-on hands the TV to the user (power and wake keys don't count).
          if (powerOnUntil != 0 && event.getAction() == KeyEvent.ACTION_DOWN
                  && event.getKeyCode() != KeyEvent.KEYCODE_POWER && event.getKeyCode() != KeyEvent.KEYCODE_WAKEUP) {
-@@ -326,7 +514,9 @@ public class HomeKeyService extends AccessibilityService {
+@@ -326,7 +610,9 @@ public class HomeKeyService extends AccessibilityService {
              redirectHomeKey(event);
              return false;
          }
@@ -1144,9 +1258,11 @@ index 8ec064c11..c2d39796b 100644
          if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome();
          return true;
      }
-@@ -335,6 +525,10 @@ public class HomeKeyService extends AccessibilityService {
+@@ -334,7 +620,12 @@ public class HomeKeyService extends AccessibilityService {
+     /** Unbound by Android: the user turned the helper off, so Home doesn't put it back (ServiceRepair). */
      @Override
      public boolean onUnbind(Intent intent) {
++        hideBlank();
          RemoteKeys.release(this);
 +        if (learnReceiver != null) { try { unregisterReceiver(learnReceiver); } catch (IllegalArgumentException ignored) { } learnReceiver = null; }
 +        if (typeReceiver != null) { try { unregisterReceiver(typeReceiver); } catch (IllegalArgumentException ignored) { } typeReceiver = null; }
@@ -1155,7 +1271,7 @@ index 8ec064c11..c2d39796b 100644
          if (repairRecord && !steppingOut) ServiceRepair.disconnected(this, getClass());
          return super.onUnbind(intent);
      }
-@@ -360,8 +554,11 @@ public class HomeKeyService extends AccessibilityService {
+@@ -360,8 +651,11 @@ public class HomeKeyService extends AccessibilityService {
          }
          // stock_home_redirect: the firmware turned the stock launcher back on and its home screen came up.
          CharSequence cls = event.getClassName();
@@ -1168,7 +1284,7 @@ index 8ec064c11..c2d39796b 100644
          } else if (!isOwnHome(event.getPackageName(), cls) && !isStockHomePanel(event.getPackageName(), cls)) {
              // Any other window (an app, a panel, the quick panel): the person moved on, so no second look.
              otherWindowSinceRedirect = true;
-@@ -416,6 +613,10 @@ public class HomeKeyService extends AccessibilityService {
+@@ -416,6 +710,10 @@ public class HomeKeyService extends AccessibilityService {
          return !homeInFront && !otherWindowSince && rechecksLeft > 0;
      }
  
@@ -1179,7 +1295,7 @@ index 8ec064c11..c2d39796b 100644
      /** How long power_on_home stays armed after the screen turns on without a reboot. */
      static final long SCREEN_ON_WINDOW_MS = 60 * 1000L;
  
-@@ -441,7 +642,18 @@ public class HomeKeyService extends AccessibilityService {
+@@ -441,7 +739,18 @@ public class HomeKeyService extends AccessibilityService {
  
      /** power_on_home_always: Home, unless a key was pressed since the screen came on (the user has the TV). */
      private void homeAtPowerOn() {
@@ -1199,7 +1315,7 @@ index 8ec064c11..c2d39796b 100644
      }
  
      static boolean stillArmed(long now, long armedUntil) {
-@@ -492,6 +704,39 @@ public class HomeKeyService extends AccessibilityService {
+@@ -492,6 +801,39 @@ public class HomeKeyService extends AccessibilityService {
          }
      }
  
@@ -1239,7 +1355,7 @@ index 8ec064c11..c2d39796b 100644
      static boolean firstBindAfterBoot(int boot, int lastBoot, long uptimeMs) {
          return boot >= 0 && boot != lastBoot && uptimeMs < BOOT_WINDOW_MS;
      }
-@@ -538,6 +783,8 @@ public class HomeKeyService extends AccessibilityService {
+@@ -538,6 +880,8 @@ public class HomeKeyService extends AccessibilityService {
      }
  
      private void openHome() {
@@ -2573,12 +2689,25 @@ index 3bc5b1224..8681b934b 100644
      static Intent intent(PackageManager pm, String pkg) {
          Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
-index 4d65ff24a..3e2ea6d07 100644
+index 4d65ff24a..0a74a4372 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
-@@ -43,8 +43,18 @@ public final class QuickSettingsActivity extends Activity {
+@@ -42,9 +42,31 @@ public final class QuickSettingsActivity extends Activity {
+         LinearLayout rows = findViewById(R.id.rows);
          addRow(rows, R.drawable.ic_settings, R.string.tv_settings, 0, SystemSettings.intent(this, Settings.ACTION_SETTINGS));
          addRow(rows, R.drawable.ic_picture, R.string.quick_picture, 0, SystemSettings.displayIntent(this));
++        // CleanTV (21/12/2026, góp ý 12/12, TG): tắt hình mà nhạc YouTube vẫn phát; chỉ hiện khi dịch vụ phím đang bắt phím,
++        // vì phải có phím bấm mới gỡ được lớp đen.
++        if (HomeKeyService.canBlank()) {
++            View row = makeRow(rows, R.drawable.ic_tat_hinh, R.string.quick_blank, R.string.quick_blank_hint);
++            row.setOnClickListener(v -> {
++                finish();
++                overridePendingTransition(0, 0);
++                if (!HomeKeyService.blankScreen())
++                    Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
++            });
++            rows.addView(row);
++        }
          addRow(rows, R.drawable.ic_wifi, R.string.quick_network, 0, SystemSettings.intent(this, Settings.ACTION_WIFI_SETTINGS));
 +        // CleanTV (15/12/2026, góp ý knspraveenbabu, TG #7518): app không tự bật/tắt Bluetooth được (Android 13+), nên
 +        // mở màn Bluetooth của tivi; tivi không có màn đó (Android TV 14 gốc) thì không hiện dòng.
@@ -2595,6 +2724,27 @@ index 4d65ff24a..3e2ea6d07 100644
          // Through Home, so it rebuilds with the new choices when Launcher settings closes.
          addRow(rows, R.drawable.ic_home_settings, R.string.launcher_settings, 0,
                  new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_LAUNCHER_SETTINGS));
+@@ -67,7 +89,7 @@ public final class QuickSettingsActivity extends Activity {
+         overridePendingTransition(0, 0);
+     }
+ 
+-    private void addRow(LinearLayout rows, int icon, int title, int status, Intent target) {
++    private View makeRow(LinearLayout rows, int icon, int title, int status) {
+         View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
+         ((ImageView) row.findViewById(R.id.icon)).setImageResource(icon);
+         ((TextView) row.findViewById(R.id.title)).setText(title);
+@@ -75,6 +97,11 @@ public final class QuickSettingsActivity extends Activity {
+         TextView hint = row.findViewById(R.id.status);
+         if (status != 0) hint.setText(status);
+         else hint.setVisibility(View.GONE);
++        return row;
++    }
++
++    private void addRow(LinearLayout rows, int icon, int title, int status, Intent target) {
++        View row = makeRow(rows, icon, title, status);
+         row.setOnClickListener(v -> {
+             try {
+                 startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/QuietBehind.java b/launcher/app/src/main/java/com/gathin/tvhome/QuietBehind.java
 new file mode 100644
 index 000000000..bfe1a4e8d
@@ -2642,10 +2792,19 @@ index 000000000..bfe1a4e8d
 +    }
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java b/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java
-index a41166410..246a920ce 100644
+index a41166410..2aa7c0dd6 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java
-@@ -134,6 +134,9 @@ final class RemoteKeys {
+@@ -121,6 +121,8 @@ final class RemoteKeys {
+      */
+     static void applyKeyFilter(AccessibilityService service, boolean keyFilter) {
+         if (keyFilter) return;
++        // CleanTV/VGS 4.1.18: no key could take the black layer away now.
++        if (service instanceof HomeKeyService) ((HomeKeyService) service).hideBlank();
+         AccessibilityServiceInfo info = service.getServiceInfo();
+         if (info == null) return;
+         info.flags &= ~AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+@@ -134,6 +136,9 @@ final class RemoteKeys {
       * button: the EV_KEY code, the hex number after 0001 on its line, which this list takes in decimal (01ea is 490).
       * Other entries are skipped; for a scancode listed twice the last entry wins.
       */
@@ -2655,7 +2814,7 @@ index a41166410..246a920ce 100644
      static Map<Integer, String> parseAppScancodes(Iterable<String> entries) {
          Map<Integer, String> keys = new HashMap<>();
          for (String entry : entries) {
-@@ -143,7 +146,9 @@ final class RemoteKeys {
+@@ -143,7 +148,9 @@ final class RemoteKeys {
              String code = parts[1].trim();
              if (!NUMERIC_KEY.matcher(code).matches()) continue;
              int scan = Integer.parseInt(code);
@@ -2666,7 +2825,7 @@ index a41166410..246a920ce 100644
          }
          return keys;
      }
-@@ -198,6 +203,7 @@ final class RemoteKeys {
+@@ -198,6 +205,7 @@ final class RemoteKeys {
       */
      static boolean handle(Context ctx, KeyEvent event, String app, String holdApp) {
          if (app == null && holdApp == null) return false;
@@ -2674,7 +2833,7 @@ index a41166410..246a920ce 100644
          if (presses == null) {
              Handler handler = new Handler(Looper.getMainLooper());
              presses = new Presses(new Presses.Timer() {
-@@ -225,6 +231,27 @@ final class RemoteKeys {
+@@ -225,6 +233,27 @@ final class RemoteKeys {
          if (presses != null) presses.release(helper);
      }
  
@@ -3130,6 +3289,19 @@ index 000000000..51f008157
 +    android:width="22dp" android:height="22dp" android:viewportWidth="24" android:viewportHeight="24">
 +    <path android:fillColor="#FFFFFFFF"
 +        android:pathData="M12,3v10.55c-0.59,-0.34 -1.27,-0.55 -2,-0.55 -2.21,0 -4,1.79 -4,4s1.79,4 4,4 4,-1.79 4,-4V7h4V3h-6z" />
++</vector>
+diff --git a/launcher/app/src/main/res/drawable/ic_tat_hinh.xml b/launcher/app/src/main/res/drawable/ic_tat_hinh.xml
+new file mode 100644
+index 000000000..76a3e3bc7
+--- /dev/null
++++ b/launcher/app/src/main/res/drawable/ic_tat_hinh.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- CleanTV/VGS 4.1.18: Tắt hình, vẫn nghe tiếng (tivi gạch chéo, Material "tv_off"). -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="22dp" android:height="22dp" android:viewportWidth="24" android:viewportHeight="24">
++    <path android:fillColor="#FFFFFFFF"
++        android:pathData="M1,3.54l1.53,1.53C1.65,5.28 1,6.06 1,7v12c0,1.1 0.9,2 2,2h15.46l2,2 1.26,-1.27L2.27,2.27 1,3.54zM3,19V7h1.46l12,12H3zM21,5h-7.58l3.29,-3.3L16,1l-4,4 -4,-4 -0.7,0.7L10.58,5H7.52l2,2H21v11.48l1.65,1.65c0.22,-0.32 0.35,-0.71 0.35,-1.13V7c0,-1.11 -0.89,-2 -2,-2z" />
 +</vector>
 diff --git a/launcher/app/src/main/res/font/lexend.ttf b/launcher/app/src/main/res/font/lexend.ttf
 new file mode 100644
@@ -7516,12 +7688,15 @@ index 9e58a7d86..000000000
 -    <string name="font_medium" translatable="false">sans-serif-medium</string>
 -</resources>
 diff --git a/launcher/app/src/main/res/values-vi/strings.xml b/launcher/app/src/main/res/values-vi/strings.xml
-index f5c94d7da..cc6332ed0 100644
+index f5c94d7da..6ff5644c1 100644
 --- a/launcher/app/src/main/res/values-vi/strings.xml
 +++ b/launcher/app/src/main/res/values-vi/strings.xml
-@@ -42,8 +42,12 @@
+@@ -41,9 +41,15 @@
+     <string name="follow_theme_hint">Dùng bố cục và hiệu ứng của theme hiện tại hoặc mặc định. Đẩy hoặc đặt lại theme cũng xóa các lựa chọn bạn đã chọn trên TV.</string>
      <string name="tv_settings">Cài đặt hệ thống TV</string>
      <string name="quick_picture">Hiển thị</string>
++    <string name="quick_blank">Tắt hình, vẫn nghe tiếng</string>
++    <string name="quick_blank_hint">Bấm nút bất kỳ để hiện lại</string>
      <string name="quick_network">Mạng</string>
 +    <string name="quick_bluetooth">Bluetooth</string>
      <string name="quick_apps">Ứng dụng</string>
@@ -7532,7 +7707,7 @@ index f5c94d7da..cc6332ed0 100644
      <string name="on">Bật</string>
      <string name="off">Tắt</string>
      <string name="enable">Bật</string>
-@@ -126,4 +130,26 @@
+@@ -126,4 +132,26 @@
      <string name="clock_format_system">Hệ thống</string>
      <string name="clock_format_12">12 giờ</string>
      <string name="clock_format_24">24 giờ</string>
@@ -7575,12 +7750,15 @@ index adbb30dbe..91098f5c4 100644
      <string name="font_light" translatable="false">@font/outfit_light</string>
      <string name="font_extralight" translatable="false">@font/outfit_extralight</string>
 diff --git a/launcher/app/src/main/res/values/strings.xml b/launcher/app/src/main/res/values/strings.xml
-index 2b2b53eb1..b30fafc4f 100644
+index 2b2b53eb1..b77cc11c4 100644
 --- a/launcher/app/src/main/res/values/strings.xml
 +++ b/launcher/app/src/main/res/values/strings.xml
-@@ -69,8 +69,12 @@
+@@ -68,9 +68,15 @@
+     <string name="follow_theme_hint">Uses the current theme or built-in layout and motion settings. Pushing or resetting a theme also clears your on-TV choices.</string>
      <string name="tv_settings">TV system settings</string>
      <string name="quick_picture">Display</string>
++    <string name="quick_blank">Picture off, sound on</string>
++    <string name="quick_blank_hint">Any button brings it back</string>
      <string name="quick_network">Network</string>
 +    <string name="quick_bluetooth">Bluetooth</string>
      <string name="quick_apps">Apps</string>
@@ -7591,7 +7769,7 @@ index 2b2b53eb1..b30fafc4f 100644
      <string name="on">On</string>
      <string name="off">Off</string>
      <string name="enable">Enable</string>
-@@ -158,4 +162,23 @@
+@@ -158,4 +164,23 @@
      <string name="clock_format_system">System</string>
      <string name="clock_format_12">12-hour</string>
      <string name="clock_format_24">24-hour</string>
