@@ -987,6 +987,23 @@ class ThaoTacTv(private val adb: KetNoiAdb, private val kho: KhoSaoLuu) {
             boChuyenHomeCu()
             return null
         }
+        /**
+         * 4.1.19 (HKC POLYTRON 2K nagai, Google TV 14 bo CVTE, 2 phiếu 23–26/12/2026): launcherx đã tắt, vẫn tắt, mà bấm Home
+         * vẫn ra nó; bo CVTE không cho mở đè. Hồ sơ upstream DEXP 65UHG2 (HKC Google TV 14 có gói CVTE): set-home-activity
+         * chỉ ăn sau một lần khởi động lại. Giữ launcherx tắt, đặt Home sạch, để người dùng khởi động lại tivi; lần kết nối
+         * sau [kiemHomeSauKhoiDong] bấm Home thử, không ra Home sạch thì bật lại launcherx. Gói tự bật lại ngay (hãng bảo vệ)
+         * thì khởi động lại cũng vô ích: trả null cho nhánh cũ. Không bật dịch vụ bắt phím (upstream #741).
+         */
+        fun choKhoiDong(pkg: String): KetQuaPhimHome? {
+            if (sl == null || pkg != HOME_GOOGLE_TV || !laBoMachCvte() || dangBat(SETUP)) return null
+            if (dangBat(pkg)) return null
+            sh("cmd package set-home-activity --user 0 $cmpHome")
+            if (!homeHienTai().startsWith("$pkgHome/")) return null
+            bao(t("Home Google đã tắt nhưng tivi này chỉ nhường nút Home sau khi khởi động lại…", "Google's Home is off, but this TV only hands over the Home button after a restart…"))
+            sl.choKiemHome = true
+            luuSaoLuu(sl)
+            return KetQuaPhimHome(false, gianh.toList(), pkg, "cho-khoi-dong")
+        }
         repeat(4) { lan ->
             giaHanGac()
             sh("cmd package set-home-activity --user 0 $cmpHome")
@@ -1005,6 +1022,7 @@ class ThaoTacTv(private val adb: KetNoiAdb, private val kho: KhoSaoLuu) {
             // Đã tắt mà vẫn hiện: hãng bật lại sau lưng.
             if (pkg in gianh) {
                 chuyenDe(pkg)?.let { return it }
+                choKhoiDong(pkg)?.let { return it }
                 lyDo = "khong-tat"
                 return tra(pkg)
             }
@@ -1217,6 +1235,30 @@ class ThaoTacTv(private val adb: KetNoiAdb, private val kho: KhoSaoLuu) {
         sh("pm enable --user 0 $goc")
         sh("cmd package set-home-activity --user 0 \$(cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME $goc | tail -n 1)")
         sl.daTatBoiApp -= goc; sl.homeGocDaTat = ""; luuSaoLuu(sl)
+    }
+
+    /**
+     * Lần kết nối đầu sau khi khởi động lại cho [damBaoPhimHome] nhánh "cho-khoi-dong": bấm Home (từ màn Cài đặt) xem ra
+     * Home sạch chưa. Ra thì giữ; không ra thì bật lại Home gốc như trước khi thử. Trả true khi Home sạch đã giữ được.
+     */
+    fun kiemHomeSauKhoiDong(sl: BanSaoLuu): Boolean {
+        sh("cmd package set-home-activity --user 0 $cmpHome")
+        var ok = false
+        repeat(2) {
+            if (ok) return@repeat
+            sh("am start -a android.settings.SETTINGS >/dev/null 2>&1")
+            Thread.sleep(1500)
+            sh("input keyevent KEYCODE_HOME")
+            Thread.sleep(2500)
+            repeat(4) { if (!ok && goiDangHien() == pkgHome) ok = true else if (!ok) Thread.sleep(1000) }
+        }
+        if (!ok) {
+            traHomeGoc(sl)
+            sh("input keyevent KEYCODE_HOME")
+        }
+        sl.choKiemHome = false
+        luuSaoLuu(sl)
+        return ok
     }
 
     // ---------- Canh gác Home trên tivi (24/10/2026) ----------
@@ -1722,6 +1764,7 @@ class ThaoTacTv(private val adb: KetNoiAdb, private val kho: KhoSaoLuu) {
         val HOME_SACH = setOf(PKG_HOME, PKG_HOME_XIAOMI)
         const val SETUP = "com.google.android.tungsten.setupwraith"
         const val HOME_QUERY = "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME"
+        const val HOME_GOOGLE_TV = "com.google.android.apps.tv.launcherx"
         val HOME_GOC_BIET = listOf(
             "com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx",
             "com.google.android.leanbacklauncher", "com.mitv.tvhome",

@@ -1,25 +1,25 @@
 {
  "app": {
-  "versionCode": 138,
-  "versionName": "4.1.18",
-  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.18.apk",
-  "co": 12770625,
-  "ghiChu": "Home sạch: bảng cài đặt nhanh có thêm dòng \"Tắt hình, vẫn nghe tiếng\" — tắt màn hình mà nhạc vẫn phát, bấm nút bất kỳ để hiện lại.",
-  "ghiChuEn": "Clean Home: the quick settings panel gains \"Picture off, sound on\" — the screen goes dark while audio keeps playing; press any button to bring it back.",
-  "ngay": "2026-12-22"
+  "versionCode": 139,
+  "versionName": "4.1.19",
+  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.19.apk",
+  "co": 12770629,
+  "ghiChu": "Tivi Google TV bo CVTE (như HKC Polytron 2K): nếu Home sạch chưa nhận nút Home, app nhắc khởi động lại tivi một lần rồi tự kiểm tra; không được thì trả Home cũ.",
+  "ghiChuEn": "Google TV sets on CVTE boards (such as HKC Polytron 2K): if the clean Home doesn't get the Home button yet, the app asks for one TV restart and checks again; if that fails it restores the old Home.",
+  "ngay": "2026-12-26"
  },
  "duLieu": {
   "du-lieu.json": {
    "phienBan": "56b0daab8f85d216",
    "url": "/ota/du-lieu.json",
    "co": 3270148,
-   "tuBan": 138
+   "tuBan": 139
   },
   "tvhome.apk": {
    "phienBan": "b9750304d103f87d",
    "url": "/ota/tvhome.apk",
    "co": 727765,
-   "tuBan": 138
+   "tuBan": 139
   }
  }
 }

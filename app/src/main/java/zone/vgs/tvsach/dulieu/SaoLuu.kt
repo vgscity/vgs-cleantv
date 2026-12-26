@@ -25,6 +25,8 @@ data class BanSaoLuu(
     var launcherDaCai: Boolean = false,
     var homeGocDaTat: String = "",
     var dnsDaDoi: Boolean = false,
+    /** Google TV bo CVTE: Home gốc đã tắt nhưng chưa nhường nút Home tới khi khởi động lại; lần kết nối sau kiểm tra (4.1.19). */
+    var choKiemHome: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("khoa", khoa); put("ten", ten); put("ip", ip); put("luc", luc)
@@ -34,6 +36,7 @@ data class BanSaoLuu(
         put("goiTruoc", JSONArray(goiTruoc))
         put("daTatBoiApp", JSONArray(daTatBoiApp.toList()))
         put("launcherDaCai", launcherDaCai); put("homeGocDaTat", homeGocDaTat); put("dnsDaDoi", dnsDaDoi)
+        if (choKiemHome) put("choKiemHome", true)
     }
 
     companion object {
@@ -47,6 +50,7 @@ data class BanSaoLuu(
                 goiTruoc = list("goiTruoc"), daTatBoiApp = list("daTatBoiApp").toMutableSet(),
                 launcherDaCai = o.optBoolean("launcherDaCai"), homeGocDaTat = o.optString("homeGocDaTat"),
                 dnsDaDoi = o.optBoolean("dnsDaDoi"),
+                choKiemHome = o.optBoolean("choKiemHome"),
             )
         }
     }

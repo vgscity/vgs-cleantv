@@ -726,6 +726,16 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
             b.ip = host; io { tv.luuSaoLuu(b) }
         }
         saoLuuTuTv = slMay == null && saoLuu != null
+        // 4.1.19: lần trước Home Google đã tắt, chờ khởi động lại (ThaoTacTv.damBaoPhimHome nhánh "cho-khoi-dong"): kiểm tra.
+        saoLuu?.takeIf { it.choKiemHome }?.let { b ->
+            ghi(t("Kiểm tra nút Home sau khi khởi động lại…", "Checking the Home button after the restart…"))
+            val giu = io { tv.kiemHomeSauKhoiDong(b) }
+            io { tv.luuSaoLuu(b) }
+            zone.vgs.tvsach.Dem.gui(ctx, "home-phim", tenTiviDem(), 1, (if (giu) "ok:" else "lui:") + ThaoTacTv.HOME_GOOGLE_TV + "#sau-khoi-dong")
+            if (giu) thongBao = t("Sau khi khởi động lại, nút Home đã mở Home sạch. Xong rồi.", "After the restart the Home button opens the clean Home. All done.")
+            else loi = t("Khởi động lại rồi mà nút Home vẫn mở Home Google, nên app đã bật lại Home Google như cũ. Home sạch vẫn mở được từ danh sách ứng dụng. Gửi góp ý kèm model tivi để VGS xem tiếp.",
+                "Even after the restart the Home button still opened Google's Home, so the app turned Google's Home back on. You can still open the clean Home from the app list. Send feedback with the TV model so VGS can look further.")
+        }
         // Xiaomi: sau khi đổi Home, nút INPUT của remote không mở bảng nguồn nữa (upstream #1368) — bật sẵn để Home sạch nhận.
         nutInput = tt.homeHienTai == "com.google.android.apps.tv.launcherx" || info.brand.equals("Xiaomi", ignoreCase = true)
         // Sony 2015 (bo SVP-DTV15): Cài đặt dễ mở ra trống mà muốn bật lại Gỡ lỗi USB lại phải qua Cài đặt — tự tắt ADB là
@@ -1241,7 +1251,10 @@ class PhienLamViec(app: Application) : AndroidViewModel(app) {
         }
         if (!kq.ok) {
             val goi = kq.conLai.ifBlank { t("không rõ", "unknown") }
-            loi = if (kq.lyDo == "cvte")
+            loi = if (kq.lyDo == "cho-khoi-dong")
+                t("Home Google ($goi) đã tắt và Home sạch đã đặt làm Home, nhưng tivi này chỉ nhường nút Home sau khi khởi động lại. Bấm \"Khởi động lại tivi\" bên dưới, đợi tivi lên rồi kết nối lại: app tự bấm Home thử. Ra Home sạch thì giữ; không ra thì app bật lại Home Google như cũ. Trong lúc chờ, nếu tivi có gì lạ thì bấm Khôi phục tivi này.",
+                    "Google's Home ($goi) is off and the clean Home is set as Home, but this TV only hands over the Home button after a restart. Press \"Reboot the TV\" below, wait for the TV to come back and connect again: the app presses Home to check. If the clean Home comes up it stays; if not, the app turns Google's Home back on. If anything looks wrong meanwhile, press Restore this TV.")
+            else if (kq.lyDo == "cvte")
                 t("Nút Home trên tivi vẫn mở Home gốc ($goi). Tivi bo mạch CVTE: app không tắt Home gốc vì đã có tivi treo ở màn khởi động sau khi tắt. Tắt mở tivi một lần rồi bấm Home thử lại; vẫn về Home cũ thì Home sạch vẫn mở được từ danh sách ứng dụng.",
                     "The TV's Home button still opens the stock Home ($goi). CVTE board: the app never disables it, since one TV hung on its boot animation after that. Restart the TV once and press Home again; if it still opens the old Home, launch the clean Home from the app list.")
             else if (kq.lyDo == "setupwraith")
