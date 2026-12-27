@@ -422,5 +422,13 @@
  "settings_button_panel": {
   "ten": "Nút Cài đặt mở bảng cài đặt nhanh",
   "moTa": "Bấm nút Cài đặt trên Home sạch thì mở bảng cài đặt nhanh (Wi-Fi, âm thanh, hình…) thay cho màn Cài đặt của tivi (mặc định tắt)."
+ },
+ "power_menu_via_settings": {
+  "ten": "Nút Khởi động lại mở trang Giới thiệu",
+  "moTa": "Dòng Khởi động lại trong menu cài đặt Home sạch mở trang Giới thiệu của Cài đặt tivi thay cho hộp nguồn của hệ thống. Chỉ dùng cho tivi bị văng giao diện khi mở hộp nguồn (như NVIDIA SHIELD Android 11). Mặc định tắt; cần bật dịch vụ phím Home."
+ },
+ "wait_storage": {
+  "ten": "Chờ USB gắn trong rồi xếp lại app",
+  "moTa": "Sau lần xếp ô đầu tiên, chờ ổ USB (gắn ngoài hoặc dùng làm bộ nhớ trong) sẵn sàng, tối đa 10 giây, rồi xếp lại ô để app cài trên USB hiện ngay từ đầu. Home vẫn mở liền. Dành cho tivi gắn USB chậm hơn Home. Mặc định tắt."
  }
 }

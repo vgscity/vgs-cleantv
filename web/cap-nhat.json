@@ -1,25 +1,25 @@
 {
  "app": {
-  "versionCode": 140,
-  "versionName": "4.1.20",
-  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.20.apk",
-  "co": 12770629,
-  "ghiChu": "Màn Kết nối: gõ IP không còn bị bàn phím che, ô IP dùng bàn phím số cho dễ nhập.",
-  "ghiChuEn": "Connect screen: the keyboard no longer covers the IP box, and the IP box opens a number keypad.",
+  "versionCode": 141,
+  "versionName": "4.1.21",
+  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.21.apk",
+  "co": 13174531,
+  "ghiChu": "Giao diện Tết Nguyên đán: đèn lồng, lì xì, hoa mai rơi, tự tắt sau Rằm tháng Giêng. Home sạch theo bản cleanyourtv 3.8: tìm kiếm giọng nói trên Google TV không bị kéo về Home sạch, app vừa mở không bị Home sạch che, sửa phím bị tính giữ hai lần, khởi động không chờ USB, phím Input dự phòng; 562 mẫu tivi.",
+  "ghiChuEn": "Lunar New Year theme: lantern, red envelope, falling apricot blossoms, ends after the first full moon. Clean Home follows cleanyourtv 3.8: Google TV voice search results stay on screen, an app just opened is no longer covered, a double-hold key fix, no wait on USB at boot, Input key fallback; 562 TV models.",
   "ngay": "2026-12-27"
  },
  "duLieu": {
   "du-lieu.json": {
-   "phienBan": "56b0daab8f85d216",
+   "phienBan": "d42e0b9fdac14dbd",
    "url": "/ota/du-lieu.json",
-   "co": 3270148,
-   "tuBan": 140
+   "co": 3475873,
+   "tuBan": 141
   },
   "tvhome.apk": {
-   "phienBan": "b9750304d103f87d",
+   "phienBan": "6a646e917061ca4c",
    "url": "/ota/tvhome.apk",
-   "co": 727765,
-   "tuBan": 140
+   "co": 779385,
+   "tuBan": 141
   }
  }
 }

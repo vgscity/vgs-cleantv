@@ -27,9 +27,26 @@ data class Theme(
     }
 }
 
+/**
+ * Ngày cuối giao diện Tết (Rằm tháng Giêng) của cái Tết đang tới hoặc đang diễn ra; launcher tự tắt da Tết sau ngày này
+ * (festival_until). Ngày tính bằng Lunar.java của launcher, múi giờ +7. Sau 2030 thì không hẹn ngày tắt.
+ */
+fun hetTet(homNay: java.time.LocalDate = java.time.LocalDate.now()): String? =
+    listOf("2027-02-20", "2028-02-09", "2029-02-27", "2030-02-16").firstOrNull { !homNay.isAfter(java.time.LocalDate.parse(it)) }
+
 val THEMES = listOf(
     Theme("vgs", "VGS", "VGS", "Logo VGS tím, nền đổi sắc theo giờ", "Violet VGS logo, sky follows the time of day",
         mapOf("background_color" to "#140A3A", "sky_intensity" to 55, "dock_band" to false), "theme/vgs.jpg", listOf(0xFF0D0A38, 0xFF22168A, 0xFF4C1FD0)),
+    // Tết Nguyên đán (Alex 27/12/2026): da "tet" của Home sạch (bản vá CleanTV) — đèn lồng ở nút mạng sáng theo sóng, bao
+    // lì xì ở nút Nguồn vào, hoa mai ở nút Cài đặt, cánh mai rơi lần mở Home đầu tiên trong ngày, lời chào Chúc Mừng Năm
+    // Mới. Hình nền đèn lồng + cành mai (vẽ bằng Qwen-Image 2512 trên máy 5090, Apache 2.0), viền chọn vàng. Da Tết tự tắt
+    // sau Rằm tháng Giêng; hình nền vẫn giữ tới khi đổi giao diện khác.
+    Theme("tet", "Tết Nguyên đán", "Lunar New Year", "Hình nền đèn lồng, cành mai; lì xì, hoa mai rơi; da Tết tắt sau Rằm tháng Giêng",
+        "Lantern and apricot-blossom wallpaper, red envelope, falling blossoms; the skin ends after the first full moon",
+        buildMap {
+            put("festival", "tet"); hetTet()?.let { put("festival_until", it) }
+            put("accent_color", "#FFC53D"); put("background_color", "#2A0406"); put("sky_intensity", 0); put("dock_band", false)
+        }, "theme/tet.jpg", listOf(0xFF5A0508, 0xFFC8161D, 0xFFFFC53D)),
     // Kiểu Apple TV (góp ý kimhuenguyen1964 24/10/2026, Alex 25/10): nửa trên phủ màu + ảnh của app đang chọn như top
     // shelf của tvOS, tên app lớn, dock kính mờ, ô icon đều, viền chọn trắng, không lời chào, các hàng mờ dần dưới đồng hồ.
     Theme("apple-tv", "Kiểu Apple TV", "Apple TV style", "Nền theo màu app đang chọn, dock kính mờ, ô icon đều", "Backdrop in the focused app's colour, frosted dock, even icon tiles",

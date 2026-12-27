@@ -298,5 +298,17 @@
 "com.amazon.tv.mattercohost": "Điều khiển nhà thông minh Matter (Amazon).",
 "com.amazon.franktvinput": "Nguồn truyền hình cho tab Live (Amazon).",
 "com.hbo.hbonow": "Max (HBO).",
-"com.amazon.device.telemetry.emitter": "Gửi số liệu (Amazon)."
+"com.amazon.device.telemetry.emitter": "Gửi số liệu (Amazon).",
+"com.haier.tvhousekeeper": "Trình dọn bộ nhớ \"TV housekeeper\" của Haier.",
+"com.hisense.hotelmenu": "Menu chế độ khách sạn của Hisense. Dùng ở nhà không cần.",
+"com.hisense.hitv.das": "Hisense DasApp: gửi số liệu sử dụng tivi về hãng.",
+"android.autoinstalls.config.sei": "Tự cài app đối tác qua Google Play.",
+"com.hisense.platformreport": "Hisense gửi số liệu sử dụng và thống kê về hãng.",
+"com.hisense.tv.weather": "Ô thời tiết của Hisense, một nguồn tin quảng bá nữa.",
+"com.vestel.tv.speedup": "Trình \"tăng tốc\" dọn bộ nhớ của Vestel, xin quyền đọc nhật ký hệ thống.",
+"com.jamdeo.tv.fte": "Trình cài đặt lần đầu của Hisense, đã chạy xong.",
+"org.droidtv.nettvapp4546": "MEGOGO, app phim của Philips cài sẵn.",
+"com.hisense.electronictutorial": "Sách hướng dẫn điện tử của Hisense.",
+"tv.mopa.ginga": "Truyền hình tương tác Ginga của Brazil. Ở Việt Nam không dùng.",
+"com.jamdeo.calendar": "Lịch của hãng Hisense, không phải lịch Android gốc."
 }

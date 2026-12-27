@@ -18,7 +18,7 @@
 {
 "khoa": "live_tv_package",
 "kieu": "chu",
-"moTa": "The Live TV app and, if it has no leanback entry, the action to start it with",
+"moTa": "The Live TV app and, if it has no leanback entry, the action to start it with. That action goes out as new Intent(live_tv_action) with the package, so tools/manage.py's set refuses one that is not a dotted intent action (or empty): a package/.Activity component or a display name resolves nothing, and the Live TV row leaves the Inputs menu",
 "canThan": true,
 "ten": "App xem truyền hình (Live TV)",
 "moTaVi": "Tên gói app xem kênh truyền hình của tivi, dùng cho nút Live TV và mục Nguồn vào."
@@ -26,7 +26,7 @@
 {
 "khoa": "live_tv_action",
 "kieu": "chu",
-"moTa": "The Live TV app and, if it has no leanback entry, the action to start it with",
+"moTa": "The Live TV app and, if it has no leanback entry, the action to start it with. That action goes out as new Intent(live_tv_action) with the package, so tools/manage.py's set refuses one that is not a dotted intent action (or empty): a package/.Activity component or a display name resolves nothing, and the Live TV row leaves the Inputs menu",
 "canThan": true,
 "ten": "Lệnh mở app truyền hình",
 "moTaVi": "Lệnh (action) để mở app truyền hình khi app đó không có lối vào bình thường trên Android TV."
@@ -444,7 +444,7 @@
 {
 "khoa": "game_day",
 "kieu": "chu",
-"moTa": "Each team's next game in the F1 panel's place under the clock (\"Minnesota Wild at Dallas Stars\", \"Puck drop in 2h 18m\", \"Live now\"), rotating every few seconds with the F1 weekend when race_calendar is on: the package of an add-on that publishes them, such as the Game Day add-on (io.github.justinnewman.gameday). The launcher only reads it and stays offline. Off (empty) unless set",
+"moTa": "Each team's next game in the F1 panel's place under the clock (\"MINNESOTA WILD AT DALLAS STARS\" over \"TUE 27 OCT · 7:00 PM\", then \"Puck drop in 2h 18m\" or \"Live now\"), rotating every few seconds with the F1 weekend when race_calendar is on: the package of an add-on that publishes them, such as the Game Day add-on (io.github.justinnewman.gameday). The launcher only reads it and stays offline. Off (",
 "canThan": false,
 "ten": "Lịch thi đấu thể thao (add-on)",
 "moTaVi": "Tên gói add-on cung cấp lịch trận đấu (như Game Day) để hiện trận sắp tới dưới đồng hồ, xen với lịch F1. Launcher chỉ đọc, không dùng mạng. Để trống là tắt."
@@ -452,7 +452,7 @@
 {
 "khoa": "background_color",
 "kieu": "chu",
-"moTa": "Colour behind everything; black by default. A value Color.parseColor() cannot read leaves the colour the theme already had, and an 8-digit #AARRGGBB is made opaque (Config.color() ORs 0xFF000000), so tools/manage.py's set refuses both before writing",
+"moTa": "Colour behind everything; black by default. Color.parseColor() also reads Android's colour names (red, teal, ...), so the launcher keeps one and tools/manage.py's set accepts it alongside #RRGGBB. A value that is neither leaves the colour the theme already had, and an 8-digit #AARRGGBB is made opaque (Config.color() ORs 0xFF000000), so set refuses both before writing",
 "canThan": false,
 "ten": "Màu nền",
 "moTaVi": "Màu nền phía sau mọi thứ, mặc định đen. Ghi mã màu, ví dụ #140A3A."
@@ -528,7 +528,7 @@
 {
 "khoa": "seasonal_skin",
 "kieu": "chu",
-"moTa": "Names a festive skin like festival (halloween), read only when festival is empty or missing. Launchers that predate it ignore the key, so a theme that sets it shows the rest of its look there without the wrong skin; festival_until, greeting and accent_color apply to it as to festival",
+"moTa": "Names a festive skin like festival (halloween, christmas, new-year), read only when festival is empty or missing. Launchers that predate it ignore the key, so a theme that sets it shows the rest of its look there without the wrong skin; festival_until, greeting and accent_color apply to it as to festival",
 "canThan": false,
 "ten": "Giao diện theo mùa",
 "moTaVi": "Tên giao diện lễ hội (ví dụ halloween), chỉ dùng khi chưa đặt Lễ hội. Hạn lễ hội, lời chào và màu nhấn áp dụng như với Lễ hội."
@@ -564,6 +564,14 @@
 "canThan": false,
 "ten": "Nút Cài đặt mở Cài đặt từ đầu",
 "moTaVi": "Khi tắt bảng nhanh của nút Cài đặt: mở Cài đặt tivi từ màn đầu, bấm Quay lại là về Home. Dành cho bo mạch MediaTek mà nút bánh răng mở thẳng mục Hình ảnh & Âm thanh (mặc định tắt)."
+},
+{
+"khoa": "power_menu_via_settings",
+"kieu": "bool",
+"moTa": "The Restart row in the launcher settings menu opens the TV Settings About page (com.android.tv.settings/.about.AboutActivity) instead of the system power dialog (GLOBAL_ACTION_POWER_DIALOG). Use on firmware where the system power dialog crashes SystemUI (NVIDIA SHIELD, Android TV 11, #4932). Falls back to the power dialog if the About activity is not found. Off by default; no effect unless HomeKey",
+"canThan": false,
+"ten": "Nút Khởi động lại mở trang Giới thiệu",
+"moTaVi": "Dòng Khởi động lại trong menu cài đặt Home sạch mở trang Giới thiệu của Cài đặt tivi thay cho hộp nguồn của hệ thống. Chỉ dùng cho tivi bị văng giao diện khi mở hộp nguồn (như NVIDIA SHIELD Android 11). Mặc định tắt; cần bật dịch vụ phím Home."
 },
 {
 "khoa": "settings_key_keycodes",
@@ -656,7 +664,7 @@
 {
 "khoa": "stock_home_redirect",
 "kieu": "chu",
-"moTa": "Stock launcher package; if the firmware turns it back on (XGIMI), its home screen is sent straight back here (HOME_KEY_SERVICE=1). The Home-key half (a stock home already on screen when Home is pressed, #1116) needs key_filter on: with key_filter: false it stays on the stock home until another app opens (#2779)",
+"moTa": "Stock launcher package; if the firmware turns it back on (XGIMI), its home screen is sent straight back here (HOME_KEY_SERVICE=1). On Fire OS, where Amazon's launcher stays Home, com.amazon.tv.launcher with STOCK_LAUNCHER=none. The Home-key half (a stock home already on screen when Home is pressed, #1116) needs key_filter on: with key_filter: false it stays on the stock home until another app open",
 "canThan": true,
 "ten": "Chặn Home gốc tự bật lại",
 "moTaVi": "Tên gói Home gốc của hãng. Nếu phần mềm tivi tự bật lại Home gốc (như XGIMI), màn đó bị chuyển ngay về Home sạch."
@@ -684,6 +692,14 @@
 "canThan": false,
 "ten": "Bật tivi luôn về Home",
 "moTaVi": "Mỗi lần bật tivi đều về Home sạch, dù tivi mở lại HDMI, truyền hình hay app cũ. Bấm phím trước đó thì thôi. Không chạy khi đã chọn app mở lúc bật."
+},
+{
+"khoa": "wait_storage",
+"kieu": "bool",
+"moTa": "After the first tile build, wait for external or adopted USB storage to mount and rebuild tiles once it does (or after 10 seconds, whichever comes first), so apps that live on that storage appear from the start rather than popping in after PACKAGE_ADDED. Home still comes up at once; only the tile refresh is delayed. For TVs where adopted USB storage mounts after the launcher. Off by default",
+"canThan": false,
+"ten": "Chờ USB gắn trong rồi xếp lại app",
+"moTaVi": "Sau lần xếp ô đầu tiên, chờ ổ USB (gắn ngoài hoặc dùng làm bộ nhớ trong) sẵn sàng, tối đa 10 giây, rồi xếp lại ô để app cài trên USB hiện ngay từ đầu. Home vẫn mở liền. Dành cho tivi gắn USB chậm hơn Home. Mặc định tắt."
 },
 {
 "khoa": "inputs_connected_only",

@@ -1,5 +1,15 @@
 [
  {
+  "ban": "4.1.21",
+  "ngay": "2026-12-27",
+  "vi": [
+   "Giao diện Tết Nguyên đán: đèn lồng, lì xì, hoa mai rơi, tự tắt sau Rằm tháng Giêng. Home sạch theo bản cleanyourtv 3.8: tìm kiếm giọng nói trên Google TV không bị kéo về Home sạch, app vừa mở không bị Home sạch che, sửa phím bị tính giữ hai lần, khởi động không chờ USB, phím Input dự phòng; 562 mẫu tivi."
+  ],
+  "en": [
+   "Lunar New Year theme: lantern, red envelope, falling apricot blossoms, ends after the first full moon. Clean Home follows cleanyourtv 3.8: Google TV voice search results stay on screen, an app just opened is no longer covered, a double-hold key fix, no wait on USB at boot, Input key fallback; 562 TV models."
+  ]
+ },
+ {
   "ban": "4.1.20",
   "ngay": "2026-12-27",
   "vi": [

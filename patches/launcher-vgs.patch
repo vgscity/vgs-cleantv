@@ -1,6 +1,6 @@
 diff --git a/launcher/FONT-LICENSE-LEXEND-OFL.txt b/launcher/FONT-LICENSE-LEXEND-OFL.txt
 new file mode 100644
-index 000000000..b1477aae6
+index 00000000..b1477aae
 --- /dev/null
 +++ b/launcher/FONT-LICENSE-LEXEND-OFL.txt
 @@ -0,0 +1,93 @@
@@ -98,7 +98,7 @@ index 000000000..b1477aae6
 +FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 +OTHER DEALINGS IN THE FONT SOFTWARE.
 diff --git a/launcher/app/src/main/AndroidManifest.xml b/launcher/app/src/main/AndroidManifest.xml
-index ca18afa96..2fc263f4f 100644
+index 0e7f1e2b..717385cb 100644
 --- a/launcher/app/src/main/AndroidManifest.xml
 +++ b/launcher/app/src/main/AndroidManifest.xml
 @@ -8,6 +8,11 @@
@@ -113,10 +113,10 @@ index ca18afa96..2fc263f4f 100644
      <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
      <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at
           runtime: build-and-install grants it with pm grant, so lint's Android 12 "ask for COARSE with
-@@ -25,6 +30,11 @@
-     <!-- Android 11+ package visibility: lets the launcher list the TV apps it shows as tiles, and the
-          apps that declare a module card (docs/specs/card.md). -->
+@@ -29,6 +34,11 @@
      <queries>
+         <!-- Fire TV: the Appstore advertises only a LAUNCHER activity, so it is added to the grid separately. -->
+         <package android:name="com.amazon.venezia" />
 +        <!-- CleanTV/VGS 22/10/2026: stock_home_redirect hỏi các màn HOME của launcher gốc; Android 11+ giấu chúng nếu không khai. -->
 +        <intent>
 +            <action android:name="android.intent.action.MAIN" />
@@ -125,7 +125,7 @@ index ca18afa96..2fc263f4f 100644
          <!-- The standard settings handlers, so package visibility doesn't hide them and send the pills to a vendor fallback by mistake. -->
          <intent>
              <action android:name="android.settings.SETTINGS" />
-@@ -32,6 +42,9 @@
+@@ -36,6 +46,9 @@
          <intent>
              <action android:name="android.settings.WIFI_SETTINGS" />
          </intent>
@@ -135,16 +135,17 @@ index ca18afa96..2fc263f4f 100644
          <intent>
              <action android:name="android.settings.DISPLAY_SETTINGS" />
          </intent>
-@@ -70,6 +83,8 @@
+@@ -74,6 +87,9 @@
          <provider android:authorities="com.skyworth.tv.sdk.provider" />
      </queries>
  
 +    <!-- CleanTV/VGS: sleep_timer_button on time; CleanTV grants it over ADB (appops), nothing asks the owner. -->
 +    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-     <application
-         android:label="@string/app_name"
-         android:icon="@mipmap/ic_launcher"
-@@ -187,6 +202,14 @@
++
+     <!-- android:process: by default the applicationId (the system default, a no-op). Set
+          -PlauncherProcessName=:home at build time to run the launcher in a private process whose
+          name contains a colon: Xiaomi MFTP0 (Android 9) PowerManagerService's STR handler skips
+@@ -196,6 +212,14 @@
  
          <!-- stock_home_redirect at boot: HomeKeyService opens this invisible activity once, so the screen behind
               it sends a window event when it closes (HomeKeyService.probeAtBoot). -->
@@ -159,7 +160,7 @@ index ca18afa96..2fc263f4f 100644
          <activity
              android:name=".ProbeActivity"
              android:exported="false"
-@@ -197,6 +220,17 @@
+@@ -206,6 +230,17 @@
  
          <!-- Screensaver: pick it in Settings, or `settings put secure screensaver_components
               com.gathin.tvhome/.ClockDream` over adb. -->
@@ -177,7 +178,7 @@ index ca18afa96..2fc263f4f 100644
          <service
              android:name=".ClockDream"
              android:label="@string/dream_name"
-@@ -231,6 +265,16 @@
+@@ -240,6 +275,16 @@
                  <action android:name="android.service.notification.NotificationListenerService" />
              </intent-filter>
          </service>
@@ -194,7 +195,7 @@ index ca18afa96..2fc263f4f 100644
          <receiver
              android:name=".GuardConfig"
              android:exported="true"
-@@ -252,5 +296,7 @@
+@@ -276,5 +321,7 @@
                  android:name="android.accessibilityservice"
                  android:resource="@xml/input_key_service" />
          </service>
@@ -203,10 +204,10 @@ index ca18afa96..2fc263f4f 100644
      </application>
  </manifest>
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java b/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
-index 7ab30bfd0..db6b0784e 100644
+index 5191f4fc..8887f86a 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
-@@ -66,7 +66,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -72,7 +72,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      }
  
      static final class Entry {
@@ -215,7 +216,7 @@ index 7ab30bfd0..db6b0784e 100644
  
          final int kind;
          final String label;
-@@ -80,6 +80,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -86,6 +86,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
          int ambient;
          /** uniform_tiles card fill, top and bottom colour; null until sampled from the icon. */
          int[] backdrop;
@@ -224,7 +225,7 @@ index 7ab30bfd0..db6b0784e 100644
  
          Entry(String label, ComponentName component, Drawable banner, Drawable icon) {
              this(APP, label, component, banner, icon, null, 0);
-@@ -110,7 +112,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -116,7 +118,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
          if (innerWidthPx <= 0 || columns <= 0) return design;
          int cell = innerWidthPx / columns;
          int fit = (int) ((cell - 12 * density) / FOCUS_SCALE);
@@ -234,7 +235,7 @@ index 7ab30bfd0..db6b0784e 100644
      }
  
      static int tileHeightPx(int tileWidthPx) {
-@@ -194,6 +197,13 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -200,6 +203,13 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      private final List<String> favourites;
      /** Grid apps fill the dock slots dock_apps leaves free (config.xml, fill_dock). */
      private final boolean fillDock;
@@ -248,7 +249,7 @@ index 7ab30bfd0..db6b0784e 100644
      /** Dock apps found at the last reload, and the empty slots after them. */
      private int docked, emptySlots;
      /** Never shown as tiles (res/values/config.xml, hidden_apps). */
-@@ -218,6 +228,9 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -224,6 +234,9 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      private final Map<String, String> appLabels, appBanners;
      /** Every app tile is its icon on a card tinted from that icon, never its banner (config.xml, uniform_tiles). */
      private final boolean uniformTiles;
@@ -258,7 +259,7 @@ index 7ab30bfd0..db6b0784e 100644
      /** Packages drawn from their icon and name even when they have a banner (config.xml icon_tiles). */
      private final Set<String> iconTiles;
      private final List<Entry> items = new ArrayList<>();
-@@ -228,12 +241,15 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -234,12 +247,15 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
          this.dockSize = dockSize;
          this.favourites = cfg.dockApps;
          this.fillDock = cfg.fillDock;
@@ -275,7 +276,7 @@ index 7ab30bfd0..db6b0784e 100644
          this.reducedMotion = cfg.reducedMotion;
          this.focusOvershoot = cfg.focusOvershoot;
          this.rowsBelowDock = cfg.rowsBelowDock;
-@@ -248,6 +264,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -254,6 +270,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
          this.appLabels = cfg.appLabels;
          this.appBanners = cfg.appBanners;
          this.uniformTiles = cfg.uniformTiles;
@@ -284,9 +285,9 @@ index 7ab30bfd0..db6b0784e 100644
          // Tiles keep their identity across reload(), so a focused tile stays on its app instead of
          // its view being rebound to whatever app now sits in that slot.
          setHasStableIds(true);
-@@ -311,6 +329,15 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-                 fresh.add(new Entry(label, component, banner, icon));
-             }
+@@ -323,6 +341,15 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+             hugeArt = false;
+             freeHugeArt();
          }
 +        // CleanTV/VGS: link tiles (a TV channel straight in VTVgo…), placed by dock_apps like any app.
 +        for (LinkTiles.Link l : LinkTiles.load(ctx)) {
@@ -300,7 +301,7 @@ index 7ab30bfd0..db6b0784e 100644
          Collections.sort(fresh, (a, b) -> {
              // The owner's own order first; tiles it does not know (new installs) follow by the rule below.
              int saved = Order.compare(savedRanks, a.component.flattenToShortString(), b.component.flattenToShortString());
-@@ -340,6 +367,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -352,6 +379,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
              fresh.add(docked + i, new Entry(Entry.EMPTY, "", new ComponentName(ctx, "empty-dock-slot-" + i),
                      null, null, null, 0));
          }
@@ -311,7 +312,7 @@ index 7ab30bfd0..db6b0784e 100644
          items.clear();
          items.addAll(fresh);
          notifyDataSetChanged();
-@@ -416,6 +447,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -490,6 +521,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
          int width = parent.getWidth() > 0 ? parent.getWidth() : parent.getMeasuredWidth();
          int inner = width - parent.getPaddingLeft() - parent.getPaddingRight();
          int w = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density), h = tileHeightPx(w);
@@ -319,7 +320,7 @@ index 7ab30bfd0..db6b0784e 100644
          View card = v.findViewById(R.id.card);
          ViewGroup.LayoutParams cardLp = card.getLayoutParams();
          cardLp.width = w;
-@@ -438,7 +470,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -512,7 +544,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
              // tvOS-style tile: a large centred mark, no caption inside the card.
              View icon = v.findViewById(R.id.icon);
              FrameLayout.LayoutParams iconLp = (FrameLayout.LayoutParams) icon.getLayoutParams();
@@ -328,7 +329,7 @@ index 7ab30bfd0..db6b0784e 100644
              iconLp.bottomMargin = 0;
              icon.setLayoutParams(iconLp);
          } else if (h < Math.round(DESIGN_H_DP * density)) {
-@@ -492,7 +524,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -566,7 +598,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
          // nothing on every frame; keep it under banners with transparent parts and under icon tiles.
          h.card.setBackground(e.banner != null && e.banner.getOpacity() == PixelFormat.OPAQUE ? null : h.cardBackground);
          if (uniformTiles && e.banner == null) {
@@ -337,7 +338,7 @@ index 7ab30bfd0..db6b0784e 100644
              h.card.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, e.backdrop));
          }
          if (e.banner != null) {
-@@ -507,7 +539,17 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -581,7 +613,17 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
              h.icon.setImageDrawable(e.icon);
              h.icon.setVisibility(View.VISIBLE);
              h.label.setText(e.label);
@@ -356,7 +357,7 @@ index 7ab30bfd0..db6b0784e 100644
          }
          h.card.setOnClickListener(v -> launch(e));
          h.card.setOnLongClickListener(v -> {
-@@ -516,7 +558,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -590,7 +632,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                  if (pos != RecyclerView.NO_POSITION) listener.onTileLongPress(pos, v);
                  return true;
              }
@@ -365,7 +366,7 @@ index 7ab30bfd0..db6b0784e 100644
              i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
              try {
                  ctx.startActivity(i);
-@@ -529,6 +571,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -603,6 +645,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      /** Opens the tile's activity by explicit component, with no extras: a card can name nothing else. */
      @SuppressWarnings("deprecation")
      private void launch(Entry e) {
@@ -376,7 +377,7 @@ index 7ab30bfd0..db6b0784e 100644
          if (e.kind == Entry.HOME_SETTINGS) {
              ctx.startActivity(new Intent(ctx, HomeSettingsActivity.class)
                      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-@@ -563,6 +609,11 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -638,6 +684,11 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
          }
      }
  
@@ -388,7 +389,7 @@ index 7ab30bfd0..db6b0784e 100644
      @Override
      public int getItemCount() {
          return items.size() + (showLibrary ? 1 : 0);
-@@ -692,6 +743,9 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -767,6 +818,9 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
  
      /** Share of the tile height the icon takes in uniform_tiles mode (onCreateViewHolder). */
      private static final float ICON_SHARE = 0.62f;
@@ -398,7 +399,7 @@ index 7ab30bfd0..db6b0784e 100644
  
      /**
       * The colour covering most of an icon, for a card that should read as that app: a small saturated badge
-@@ -742,8 +796,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -817,8 +871,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
       * square), the card takes that colour, so the mark reads as filling the tile as on tvOS. Otherwise a
       * gradient of the icon's main colour, deepened so the mark stands out. The card clips the corners.
       */
@@ -409,7 +410,7 @@ index 7ab30bfd0..db6b0784e 100644
          if (plate != null) return plate;
          float[] hsv = new float[3];
          Color.colorToHSV(fallback, hsv);
-@@ -760,7 +814,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -835,7 +889,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
       * card's top and bottom edges so the mark reads as filling the tile; null when the icon has no
       * opaque plate (a bare mark on transparency).
       */
@@ -418,7 +419,7 @@ index 7ab30bfd0..db6b0784e 100644
          if (live == null) return null;
          Drawable d = live.getConstantState() != null ? live.getConstantState().newDrawable().mutate() : live;
          Rect saved = new Rect(d.getBounds());
-@@ -789,8 +843,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -864,8 +918,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
          if (a == 0 || b == 0) return null;
          // The sampled rows sit at these heights of the tile; extend the line through them to its edges. A row
          // taken further in sits on artwork-side plate, so its slope is less certain: cap how far it reaches.
@@ -429,8 +430,8 @@ index 7ab30bfd0..db6b0784e 100644
          float t0 = -yA / (yB - yA), t1 = (1f - yA) / (yB - yA);
          if (topRow != 7 || bottomRow != n - 8) {
              t0 = Math.max(-0.35f, t0);
-@@ -850,6 +904,23 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-         return Math.max(0, Math.min(255, Math.round(v)));
+@@ -935,6 +989,23 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+         return sat * Math.min(1f, val * 1.4f);
      }
  
 +    private Boolean iconTileColor;
@@ -455,7 +456,7 @@ index 7ab30bfd0..db6b0784e 100644
          // Draw a private copy: changing the bounds of the drawable an ImageView shows would blank the tile.
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/BootHome.java b/launcher/app/src/main/java/com/gathin/tvhome/BootHome.java
 new file mode 100644
-index 000000000..e17d01bc2
+index 00000000..e17d01bc
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/BootHome.java
 @@ -0,0 +1,165 @@
@@ -625,10 +626,10 @@ index 000000000..e17d01bc2
 +    }
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java b/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java
-index 116d443ee..711649561 100644
+index 387d5561..06e08df8 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java
-@@ -62,6 +62,17 @@ final class ClockScene {
+@@ -64,6 +64,17 @@ final class ClockScene {
      private List<File> rotation;
      private long rotationMs;
      private long shownMs;
@@ -646,7 +647,7 @@ index 116d443ee..711649561 100644
      private String order;
      private Map<String, Set<String>> moods;
      private String latitude, longitude;
-@@ -70,6 +81,7 @@ final class ClockScene {
+@@ -72,6 +83,7 @@ final class ClockScene {
          @Override
          public void run() {
              moveClock();
@@ -654,7 +655,7 @@ index 116d443ee..711649561 100644
              shiftGlow();
              advanceWallpaper();
              handler.postDelayed(this, MOVE_MS);
-@@ -88,6 +100,33 @@ final class ClockScene {
+@@ -90,6 +102,33 @@ final class ClockScene {
                  glow.setGradientRadius((r - l) * 0.55f));
          colorIndex = random.nextInt(PALETTE.length);
          setGlow(PALETTE[colorIndex]);
@@ -688,7 +689,7 @@ index 116d443ee..711649561 100644
      }
  
      void start() {
-@@ -99,6 +138,8 @@ final class ClockScene {
+@@ -101,6 +140,8 @@ final class ClockScene {
          handler.removeCallbacks(tick);
          handler.postDelayed(tick, MOVE_MS);
          clockRefresh.start();
@@ -697,7 +698,7 @@ index 116d443ee..711649561 100644
          if (wallpaperFile != null && !wallpaperShown) loadWallpaper();
      }
  
-@@ -106,6 +147,7 @@ final class ClockScene {
+@@ -108,6 +149,7 @@ final class ClockScene {
          handler.removeCallbacksAndMessages(null);   // the tick and any glow steps still queued
          clockRefresh.stop();
          content.animate().cancel();
@@ -705,7 +706,7 @@ index 116d443ee..711649561 100644
          wallpaperGeneration++;   // a decode still running must not attach its picture to a stopped scene
      }
  
-@@ -127,6 +169,7 @@ final class ClockScene {
+@@ -129,6 +171,7 @@ final class ClockScene {
          glowOff = !cfg.clockGlow;
          if (glowOff) ambient.setBackground(null);
          if (!cfg.clockWallpaper) return;
@@ -713,7 +714,7 @@ index 116d443ee..711649561 100644
          // What Home plays, and Config puts the single wallpaper in it when a theme has no collection.
          // Reading cfg.wallpaper first held the screensaver on wallpaper.jpg while Home rotated.
          if (cfg.wallpapers.isEmpty()) {
-@@ -170,8 +213,7 @@ final class ClockScene {
+@@ -174,8 +217,7 @@ final class ClockScene {
                  // As the image, not the background: a background is stretched to the view, so a picture of
                  // another shape than the screen would be distorted. centerCrop scales and crops it like Home.
                  ambient.setBackground(null);
@@ -723,7 +724,7 @@ index 116d443ee..711649561 100644
              });
          }, "clock-wallpaper").start();
      }
-@@ -205,6 +247,7 @@ final class ClockScene {
+@@ -213,6 +255,7 @@ final class ClockScene {
  
      /** Step to the next picture once its turn is up; the tick already runs every minute. */
      private void advanceWallpaper() {
@@ -731,7 +732,7 @@ index 116d443ee..711649561 100644
          if (rotation == null || rotationMs <= 0 || rotation.size() < 2) return;
          shownMs += MOVE_MS;
          if (shownMs < rotationMs) return;
-@@ -218,6 +261,56 @@ final class ClockScene {
+@@ -226,6 +269,56 @@ final class ClockScene {
          loadWallpaper();
      }
  
@@ -789,7 +790,7 @@ index 116d443ee..711649561 100644
      private List<File> playable() {
          if (moods.isEmpty()) return rotation;
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/Config.java b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
-index e9cfccd91..9874b60d7 100644
+index e1e849eb..e8130e51 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/Config.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
 @@ -5,6 +5,7 @@ import android.content.SharedPreferences;
@@ -800,7 +801,7 @@ index e9cfccd91..9874b60d7 100644
  import android.util.Log;
  
  import org.json.JSONArray;
-@@ -580,7 +581,8 @@ final class Config {
+@@ -599,7 +600,8 @@ final class Config {
              inputAction = string(json, "input_action", inputAction);
              inputSources = stringList(json, "input_sources", inputSources);
              inputUriScheme = string(json, "input_uri_scheme", inputUriScheme).trim();
@@ -810,7 +811,7 @@ index e9cfccd91..9874b60d7 100644
              rowsBelow = integer(json, "rows_below_dock", rowsBelow, 0, 3);
              animations = bool(json, "animations", animations);
              advancedEffects = bool(json, "advanced_effects", advancedEffects);
-@@ -680,7 +682,8 @@ final class Config {
+@@ -701,7 +703,8 @@ final class Config {
          // current theme without clearing choices from an older launcher version.
          SharedPreferences choices = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
          // Unmounted storage looks like a theme reset; compare only once the file is readable.
@@ -820,7 +821,7 @@ index e9cfccd91..9874b60d7 100644
          int chosenColumns = choices.getInt("columns", columns);
          if (chosenColumns >= 4 && chosenColumns <= 7) columns = chosenColumns;
          int chosenRows = choices.getInt(ROWS_BELOW_DOCK_KEY, rowsBelow);
-@@ -816,10 +819,28 @@ final class Config {
+@@ -837,10 +840,28 @@ final class Config {
       * start before the card is mounted (seen at every boot on a Xiaomi MiTV-MTEQ0), and without the copy it comes
       * up with the built-in dock order. A missing file on mounted storage still means no overlay.
       */
@@ -850,7 +851,7 @@ index e9cfccd91..9874b60d7 100644
          if (json == null) {
              copy.delete();
          } else {
-@@ -832,6 +853,18 @@ final class Config {
+@@ -853,6 +874,18 @@ final class Config {
          return json;
      }
  
@@ -869,8 +870,43 @@ index e9cfccd91..9874b60d7 100644
      private static JSONObject read(File file) {
          if (file == null || !file.isFile()) return null;
          if (file.length() > 64 * 1024) {
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/Festival.java b/launcher/app/src/main/java/com/gathin/tvhome/Festival.java
+index d199375b..2916d7e6 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/Festival.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/Festival.java
+@@ -27,6 +27,9 @@ final class Festival {
+     /** The winter skins: fairy lights, the bell, and a tree (Christmas) or a star (New Year), with snow or confetti. */
+     static final String CHRISTMAS = "christmas", NEW_YEAR = "new-year";
+ 
++    /** CleanTV/VGS: Vietnamese Lunar New Year (Tết Nguyên đán): a lantern, a red envelope, hoa mai and falling mai petals. */
++    static final String TET = "tet";
++
+     /** Pumpkin orange, Halloween's accent when the theme names no colour. */
+     static final int PUMPKIN = 0xFFFF7A1A;
+ 
+@@ -84,6 +87,8 @@ final class Festival {
+                 return res.getString(R.string.festival_christmas_greeting);
+             case NEW_YEAR:
+                 return res.getString(R.string.festival_new_year_greeting);
++            case TET:
++                return res.getString(R.string.festival_tet_greeting);
+             default:
+                 return "";
+         }
+@@ -109,6 +114,11 @@ final class Festival {
+         return NEW_YEAR.equals(name);
+     }
+ 
++    /** CleanTV/VGS: whether this is the Tết skin: lantern, red envelope, hoa mai and mai petals. */
++    boolean isTet() {
++        return TET.equals(name);
++    }
++
+     /** {@code #RRGGBB} to an opaque colour, anything else to 0. */
+     static int parseColor(String s) {
+         if (s == null) return 0;
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/GamepadPassthrough.java b/launcher/app/src/main/java/com/gathin/tvhome/GamepadPassthrough.java
-index 58aa2f972..158b0b944 100644
+index 58aa2f97..158b0b94 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/GamepadPassthrough.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/GamepadPassthrough.java
 @@ -99,6 +99,8 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
@@ -883,23 +919,10 @@ index 58aa2f972..158b0b944 100644
              // consume_volume_keys: the held key's UP will not come either, so end its repeat too.
              VolumeKeys.stop();
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
-index 8ec064c11..159d04014 100644
+index 3a199a59..be4e7e40 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
-@@ -78,6 +78,12 @@ public class HomeKeyService extends AccessibilityService {
-     };
-     /** stock_home_redirect, the stock launcher's package. */
-     private String stockHomePackage = "";
-+    /**
-+     * CleanTV/VGS 3.5.7: uptime of the last voice search window. On Google TV the assistant shows its results inside
-+     * the stock launcher's home activity (Xiaomi MiTV-MZTU0, 27/10/2026), which stock_home_redirect then covered.
-+     */
-+    private long voiceSearchAt = -1;
-+    static final long VOICE_RESULTS_MS = 60_000L;
-     /** power_on_home: the Live TV package to send back to Home, empty when off; armed until this uptime or a key. */
-     private String powerOnLiveTv = "";
-     private long powerOnUntil;
-@@ -86,10 +92,191 @@ public class HomeKeyService extends AccessibilityService {
+@@ -90,10 +90,191 @@ public class HomeKeyService extends AccessibilityService {
      /** app_keys "front:" entries; the package in front goes to RemoteKeys.frontPackage, for both helpers. */
      private Map<Integer, String> frontAppKeys = Collections.emptyMap();
      private Map<Integer, String> frontAppScancodes = Collections.emptyMap();
@@ -1091,9 +1114,9 @@ index 8ec064c11..159d04014 100644
      /** Stops key filtering while a game controller is connected or after a volume change; null unless gamepad_passthrough or volume_pauses_filter, and key_filter, or before the unlock. */
      private GamepadPassthrough gamepads;
      /** Screen-off receiver while guard_off_in_standby is set; null otherwise. */
-@@ -99,10 +286,73 @@ public class HomeKeyService extends AccessibilityService {
-     /** The bound helper, so the opt-in broadcast can arm it without waiting for a new connection. */
-     static HomeKeyService running;
+@@ -105,10 +286,73 @@ public class HomeKeyService extends AccessibilityService {
+     /** true: Restart row opens com.android.tv.settings About page instead of GLOBAL_ACTION_POWER_DIALOG (#4932). */
+     static boolean powerMenuViaSettings;
  
 +    /** CleanTV/VGS 4.0.8: the helper is bound now (it sees the remote's keys). */
 +    static boolean isRunning() {
@@ -1165,12 +1188,13 @@ index 8ec064c11..159d04014 100644
          settingsScancodes = getResources().getIntArray(R.array.settings_key_scancodes);
          // The service is directBootAware: Android 11 skips a service that is not while the user is still
          // locked at boot, writes accessibility_enabled=0 and, on TCL G03 firmware, never binds it after the
-@@ -144,11 +394,13 @@ public class HomeKeyService extends AccessibilityService {
+@@ -150,12 +394,14 @@ public class HomeKeyService extends AccessibilityService {
      @Override
      public void onDestroy() {
          if (running == this) running = null;
 +        hideBlank();
          handler.removeCallbacks(recheckRedirect);
+         handler.removeCallbacks(stockHomeBack);
          RemoteKeys.frontPackage = "";
          RemoteKeys.release(this);
          stopWaitingForUnlock();
@@ -1179,7 +1203,7 @@ index 8ec064c11..159d04014 100644
          if (standbyExit != null) {
              try {
                  unregisterReceiver(standbyExit);
-@@ -190,7 +442,11 @@ public class HomeKeyService extends AccessibilityService {
+@@ -197,7 +443,11 @@ public class HomeKeyService extends AccessibilityService {
          GuardKeep.stepOut(this);
      }
  
@@ -1191,7 +1215,7 @@ index 8ec064c11..159d04014 100644
          // Keycodes and the panel choice can also come from a theme; theme.sh restarts this service.
          Config config = Config.load(this);
          // restore_key_services: note that this helper runs, so Home can put it back after a force stop. Here, not
-@@ -237,6 +493,12 @@ public class HomeKeyService extends AccessibilityService {
+@@ -244,6 +494,12 @@ public class HomeKeyService extends AccessibilityService {
          powerOnLiveTv = config.powerOnHome && !config.bootToLiveTv && !config.liveTvPackage.equals(openOnStart)
                  ? config.liveTvPackage : "";
          powerOnAlways = config.powerOnHomeAlways && !config.bootToLiveTv && openOnStart.isEmpty();
@@ -1204,7 +1228,7 @@ index 8ec064c11..159d04014 100644
          if (!powerOnLiveTv.isEmpty() || powerOnAlways) {
              armPowerOnHome();
          } else if (screenOnReceiver != null) {
-@@ -255,11 +517,14 @@ public class HomeKeyService extends AccessibilityService {
+@@ -262,11 +518,14 @@ public class HomeKeyService extends AccessibilityService {
              setServiceInfo(info);
          }
          if (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty()) probeAtBoot();
@@ -1221,7 +1245,7 @@ index 8ec064c11..159d04014 100644
      }
  
      /** A tap's target: the "front:" entry while the button's own app is already in front, else the usual one. */
-@@ -281,6 +546,25 @@ public class HomeKeyService extends AccessibilityService {
+@@ -288,6 +547,25 @@ public class HomeKeyService extends AccessibilityService {
  
      @Override
      protected boolean onKeyEvent(KeyEvent event) {
@@ -1247,7 +1271,7 @@ index 8ec064c11..159d04014 100644
          // power_on_home: the first key after power-on hands the TV to the user (power and wake keys don't count).
          if (powerOnUntil != 0 && event.getAction() == KeyEvent.ACTION_DOWN
                  && event.getKeyCode() != KeyEvent.KEYCODE_POWER && event.getKeyCode() != KeyEvent.KEYCODE_WAKEUP) {
-@@ -326,7 +610,9 @@ public class HomeKeyService extends AccessibilityService {
+@@ -342,7 +620,9 @@ public class HomeKeyService extends AccessibilityService {
              redirectHomeKey(event);
              return false;
          }
@@ -1258,7 +1282,7 @@ index 8ec064c11..159d04014 100644
          if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome();
          return true;
      }
-@@ -334,7 +620,12 @@ public class HomeKeyService extends AccessibilityService {
+@@ -350,7 +630,12 @@ public class HomeKeyService extends AccessibilityService {
      /** Unbound by Android: the user turned the helper off, so Home doesn't put it back (ServiceRepair). */
      @Override
      public boolean onUnbind(Intent intent) {
@@ -1271,31 +1295,7 @@ index 8ec064c11..159d04014 100644
          if (repairRecord && !steppingOut) ServiceRepair.disconnected(this, getClass());
          return super.onUnbind(intent);
      }
-@@ -360,8 +651,11 @@ public class HomeKeyService extends AccessibilityService {
-         }
-         // stock_home_redirect: the firmware turned the stock launcher back on and its home screen came up.
-         CharSequence cls = event.getClassName();
-+        CharSequence pkg = event.getPackageName();
-+        if (pkg != null && isVoiceSearch(pkg.toString())) voiceSearchAt = SystemClock.elapsedRealtime();
-         if (!stockHome.isEmpty() && cls != null && stockHome.contains(cls.toString())) {
--            redirectFromStockHome();
-+            // VGS: kết quả tìm kiếm giọng nói mở trên Home gốc, đừng kéo về Home sạch ngay.
-+            if (!(voiceSearchAt >= 0 && SystemClock.elapsedRealtime() - voiceSearchAt < VOICE_RESULTS_MS)) redirectFromStockHome();
-         } else if (!isOwnHome(event.getPackageName(), cls) && !isStockHomePanel(event.getPackageName(), cls)) {
-             // Any other window (an app, a panel, the quick panel): the person moved on, so no second look.
-             otherWindowSinceRedirect = true;
-@@ -416,6 +710,10 @@ public class HomeKeyService extends AccessibilityService {
-         return !homeInFront && !otherWindowSince && rechecksLeft > 0;
-     }
- 
-+    static boolean isVoiceSearch(String pkg) {
-+        return pkg.equals("com.google.android.katniss") || pkg.equals("com.google.android.googlequicksearchbox");
-+    }
-+
-     /** How long power_on_home stays armed after the screen turns on without a reboot. */
-     static final long SCREEN_ON_WINDOW_MS = 60 * 1000L;
- 
-@@ -441,7 +739,18 @@ public class HomeKeyService extends AccessibilityService {
+@@ -524,7 +809,18 @@ public class HomeKeyService extends AccessibilityService {
  
      /** power_on_home_always: Home, unless a key was pressed since the screen came on (the user has the TV). */
      private void homeAtPowerOn() {
@@ -1315,7 +1315,7 @@ index 8ec064c11..159d04014 100644
      }
  
      static boolean stillArmed(long now, long armedUntil) {
-@@ -492,6 +801,39 @@ public class HomeKeyService extends AccessibilityService {
+@@ -588,6 +884,39 @@ public class HomeKeyService extends AccessibilityService {
          }
      }
  
@@ -1355,7 +1355,7 @@ index 8ec064c11..159d04014 100644
      static boolean firstBindAfterBoot(int boot, int lastBoot, long uptimeMs) {
          return boot >= 0 && boot != lastBoot && uptimeMs < BOOT_WINDOW_MS;
      }
-@@ -538,6 +880,8 @@ public class HomeKeyService extends AccessibilityService {
+@@ -643,6 +972,8 @@ public class HomeKeyService extends AccessibilityService {
      }
  
      private void openHome() {
@@ -1365,10 +1365,10 @@ index 8ec064c11..159d04014 100644
                  : new Intent(Intent.ACTION_MAIN).setPackage(getPackageName());
          startActivity(open.addCategory(Intent.CATEGORY_HOME)
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/InputKeyService.java b/launcher/app/src/main/java/com/gathin/tvhome/InputKeyService.java
-index 4d0b9b5b3..b57808bf8 100644
+index 8115b60f..d4f32112 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/InputKeyService.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/InputKeyService.java
-@@ -37,10 +37,28 @@ public class InputKeyService extends AccessibilityService {
+@@ -39,10 +39,28 @@ public class InputKeyService extends AccessibilityService {
      /** The bound helper, for global actions Home's own key path asks for (RemoteKeys). */
      static InputKeyService running;
  
@@ -1395,9 +1395,9 @@ index 4d0b9b5b3..b57808bf8 100644
 +
 +    private void loadConfig() {
          // From config.xml or a theme's config.json; theme.sh rebinds this service after a push.
-         Config config = Config.load(this);
+         config = Config.load(this);
          // restore_key_services: note that this helper runs, so Home can put it back after a force stop.
-@@ -55,8 +73,10 @@ public class InputKeyService extends AccessibilityService {
+@@ -57,8 +75,10 @@ public class InputKeyService extends AccessibilityService {
          holdAppScancodes = RemoteKeys.parseHoldAppScancodes(config.appKeys);
          frontAppKeys = RemoteKeys.parseFrontAppKeys(config.appKeys);
          frontAppScancodes = RemoteKeys.parseFrontAppScancodes(config.appKeys);
@@ -1410,7 +1410,7 @@ index 4d0b9b5b3..b57808bf8 100644
      }
  
      private boolean isInputKey(int keyCode) {
-@@ -88,6 +108,7 @@ public class InputKeyService extends AccessibilityService {
+@@ -98,6 +118,7 @@ public class InputKeyService extends AccessibilityService {
      /** Unbound by Android: the user turned the helper off, so Home doesn't put it back (ServiceRepair). */
      @Override
      public boolean onUnbind(Intent intent) {
@@ -1419,7 +1419,7 @@ index 4d0b9b5b3..b57808bf8 100644
          if (repairRecord) ServiceRepair.disconnected(this, getClass());
          return super.onUnbind(intent);
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
-index 60ea401c7..779a4f2dd 100644
+index 60ea401c..779a4f2d 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
 @@ -172,6 +172,10 @@ public final class LauncherSettingsActivity extends Activity {
@@ -1456,7 +1456,7 @@ index 60ea401c7..779a4f2dd 100644
              return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/LinkOpenActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/LinkOpenActivity.java
 new file mode 100644
-index 000000000..76769e246
+index 00000000..76769e24
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/LinkOpenActivity.java
 @@ -0,0 +1,22 @@
@@ -1484,7 +1484,7 @@ index 000000000..76769e246
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/LinkTiles.java b/launcher/app/src/main/java/com/gathin/tvhome/LinkTiles.java
 new file mode 100644
-index 000000000..0bc32d9d4
+index 00000000..0bc32d9d
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/LinkTiles.java
 @@ -0,0 +1,208 @@
@@ -1697,7 +1697,7 @@ index 000000000..0bc32d9d4
 +    }
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
-index 4ecee61b7..8a10ef024 100644
+index 1b9820a0..9ee9b148 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 @@ -191,6 +191,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
@@ -1725,7 +1725,7 @@ index 4ecee61b7..8a10ef024 100644
      private boolean shamsi;
      /** greeting_name: said after the greeting, which is shown in capitals. */
      private String greetingName = "";
-@@ -446,6 +457,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -455,6 +466,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              // The pill follows the network callbacks and each return to Home; only the festive light follows the
              // signal level, so only it needs this minute's binder calls (about 7 ms on the UI thread).
              if (festive) updateWifiLabel();
@@ -1733,7 +1733,7 @@ index 4ecee61b7..8a10ef024 100644
              sky.update();
              wallpaperPlayer.update();
              handler.postDelayed(this, MINUTE_MS);
-@@ -464,6 +476,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -473,6 +485,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          density = getResources().getDisplayMetrics().density;
          // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
          Config cfg = Config.load(this);
@@ -1743,7 +1743,7 @@ index 4ecee61b7..8a10ef024 100644
          homeAppKeys = RemoteKeys.parseAppKeys(cfg.appKeys);
          clockFormat = cfg.clockFormat;
          ClockFormat.apply(getWindow().getDecorView(), clockFormat);
-@@ -560,6 +575,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -570,6 +585,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              ((TextView) findViewById(R.id.date)).setTextColor(Color.WHITE);
              findViewById(R.id.clockDivider).setBackgroundColor(Color.WHITE);
          }
@@ -1761,7 +1761,7 @@ index 4ecee61b7..8a10ef024 100644
          if (getResources().getBoolean(R.bool.rtl_menu_bar)) {
              // Center Hebrew greetings over the numeric time, independent of a visible AM/PM label. The clock's row
              // is watched too: date_below_clock can move the whole row right under a wider date.
-@@ -598,6 +624,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -609,6 +635,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          lunarOffset = Lunar.offsetFor(cfg.lunarUtcOffset, Locale.getDefault());
          if (lunar) lunarDate.setVisibility(View.VISIBLE);
          greetingName = cfg.greetingName;
@@ -1777,7 +1777,7 @@ index 4ecee61b7..8a10ef024 100644
          if (cfg.dateBelowClock) moveDateBelowClock();
          if (cfg.dateBelowClock && cfg.iconOnlyButtons && !cfg.topMenu
                  && !getResources().getBoolean(R.bool.rtl_menu_bar)) {
-@@ -610,6 +645,51 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -621,6 +656,51 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              lunarDate.setTextSize(11f);
              date.setPadding(0, (int) (4 * density), 0, 0);
          }
@@ -1829,7 +1829,7 @@ index 4ecee61b7..8a10ef024 100644
          vpnApp = cfg.vpnApp;
          vpnPill = cfg.vpnPill && !cfg.topMenu;
          btnVpn = findViewById(R.id.btnVpn);
-@@ -618,6 +698,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -629,6 +709,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          libraryExcludedApps = new HashSet<>(cfg.libraryExcludedApps);
  
          grid = findViewById(R.id.grid);
@@ -1838,7 +1838,7 @@ index 4ecee61b7..8a10ef024 100644
          rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
          // Mirror only the app grid; the header and other locales keep their own layouts.
          // single_row: one span laid out sideways, so the same adapter, glass and dock band serve a scrolling row.
-@@ -692,6 +774,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -703,6 +785,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          });
          if (dockRow) grid.addItemDecoration(new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass, cfg.dockEvenPadding, cfg.dockBand,
                  singleRow, cfg.dockBandAll));
@@ -1857,7 +1857,7 @@ index 4ecee61b7..8a10ef024 100644
          if (cfg.fadeRows) TopFade.attach(grid, 48 * density);
          // Reduced motion: the tiles are simply there, with no entrance (reloadApps skips it there too).
          if (animations && !reducedMotion) {
-@@ -708,6 +802,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -719,6 +813,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
          // rows_below_dock grid rows under it; the rest of the grid stays below until you press Down.
          int rowsBelowDock = cfg.rowsBelowDock;
@@ -1869,7 +1869,7 @@ index 4ecee61b7..8a10ef024 100644
          grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
              int h = b - t;
              // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
-@@ -728,6 +827,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -739,6 +838,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              // A single row never shows the names under its tiles (the title above the row names the app), so the
              // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
              if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
@@ -1881,7 +1881,7 @@ index 4ecee61b7..8a10ef024 100644
              if (grid.getPaddingTop() != want) {
                  grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
                  // A vertical grid parks the dock on the new padding line by scrolling (onTileFocused); a sideways
-@@ -896,6 +1000,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -907,6 +1011,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              tlp.bottomMargin = 0;
              topButtons.setLayoutParams(tlp);
              topButtons.setGravity(Gravity.CENTER_VERTICAL);
@@ -1897,7 +1897,7 @@ index 4ecee61b7..8a10ef024 100644
          }
          if (iconOnlyButtons) {
              if (cfg.wifiLabelWidth > 0) btnWifi.setMaxWidth(Math.round(cfg.wifiLabelWidth * density));
-@@ -909,10 +1022,41 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -920,10 +1033,41 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              vpnPlainInk = btnVpn.getCompoundDrawableTintList();
              makeIconOnly(btnVpn);
          }
@@ -1939,7 +1939,7 @@ index 4ecee61b7..8a10ef024 100644
  
          // Keep focus on the top bar at its ends and at the top: Android's focus finder would otherwise
          // jump to a tile far below when there is nothing in that direction.
-@@ -932,9 +1076,68 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -943,9 +1087,68 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
          };
          btnInputs.setOnKeyListener(pillKeys);
@@ -2009,7 +2009,7 @@ index 4ecee61b7..8a10ef024 100644
          btnReorder.setOnKeyListener(pillKeys);
          btnLibraryTop.setOnKeyListener(pillKeys);
          for (View button : topAppButtons) button.setOnKeyListener(pillKeys);
-@@ -1104,11 +1307,34 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1123,11 +1326,34 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          tileRefresh.onStart();
      }
  
@@ -2044,7 +2044,7 @@ index 4ecee61b7..8a10ef024 100644
          // A festival that started or ended while Home was in the background: rebuild with or without it.
          if (festive != festival.active(LocalDate.now())) {
              recreate();
-@@ -1137,6 +1363,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1156,6 +1382,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              default:
                  break;
          }
@@ -2052,7 +2052,7 @@ index 4ecee61b7..8a10ef024 100644
          if (openLiveTvAfterBoot()) return;
          updateGreeting();
          updatePanel();
-@@ -1156,6 +1383,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1175,6 +1402,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          }
          if (showStats) startStats();
          if (gameDay != null) gameDay.start();
@@ -2060,7 +2060,7 @@ index 4ecee61b7..8a10ef024 100644
          sky.update();
          wallpaperPlayer.start();
          handler.postDelayed(minuteTick, MINUTE_MS);
-@@ -1330,6 +1558,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1349,6 +1577,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          // Only Home's own share is dropped: a key service that saw the same DOWN keeps its hold.
          RemoteKeys.release(this);
          cancelHoldOk();
@@ -2068,7 +2068,7 @@ index 4ecee61b7..8a10ef024 100644
          root.removeCallbacks(showIdleClock);
          endReorder();   // Home or another app while reordering keeps the order so far
          wallpaperPlayer.stop();
-@@ -1396,6 +1625,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1415,6 +1644,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (hasFocus) {
              startPendingSettingsReorder();
              if (libraryFocusPending && appLibrary == null) focusLibrary();
@@ -2076,9 +2076,9 @@ index 4ecee61b7..8a10ef024 100644
              showCardPrompt();
          } else {
              cancelHoldOk();   // a dialog or another window took the remote while OK was held
-@@ -1408,6 +1638,74 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
-         if (!onTile) hideGlass();
-     };
+@@ -1436,6 +1666,74 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         if (appLibrary != null) appLibrary.refresh();
+     }
  
 +    /**
 +     * CleanTV/VGS: a box that has just booted can still be in touch mode, where requestFocus() on a tile does nothing:
@@ -2151,7 +2151,7 @@ index 4ecee61b7..8a10ef024 100644
      @Override
      protected void onDestroy() {
          super.onDestroy();
-@@ -1556,7 +1854,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1589,7 +1887,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          dockedAtStart = adapter.dockFilled();
          for (int i = 0; i < Math.min(dockedAtStart, adapter.movableCount()); i++) dockInSession.add(adapter.keyAt(i));
          adapter.setReordering(true);
@@ -2160,7 +2160,7 @@ index 4ecee61b7..8a10ef024 100644
          reordering = true;
          orderAtStart = adapter.movableKeys();
          glass.setAccent(REORDER_ACCENT);
-@@ -1726,7 +2024,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1759,7 +2057,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  Toast.makeText(this, R.string.reorder_not_saved, Toast.LENGTH_SHORT).show();
              }
          }
@@ -2169,7 +2169,7 @@ index 4ecee61b7..8a10ef024 100644
      }
  
      /**
-@@ -1814,6 +2112,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1847,6 +2145,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (openPopup != null) openPopup.dismiss();
          libraryFocusPending = false;
          libraryFromTopBar = false;
@@ -2177,7 +2177,7 @@ index 4ecee61b7..8a10ef024 100644
          libraryFromVpnPill = false;
          appLibrary = new AppLibraryDialog(this, animations, reducedMotion, appLibrarySelection, libraryOkOpens, adapter::containsPackage, () -> reloadApps(false), () -> {
              appLibrary = null;
-@@ -1823,6 +2122,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1856,6 +2155,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  btnLibraryTop.requestFocus();
                  return;
              }
@@ -2189,7 +2189,7 @@ index 4ecee61b7..8a10ef024 100644
              boolean fromVpnPill = libraryFromVpnPill;
              libraryFromVpnPill = false;
              // The VPN pill can hide while the library is open (its VPN dropped): then focus goes as from the grid.
-@@ -2286,6 +2590,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2319,6 +2623,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          else glass.setAlpha(0f);
      }
  
@@ -2220,7 +2220,7 @@ index 4ecee61b7..8a10ef024 100644
      // ---- optional system stats (config.xml show_stats) --------------------------------------------
  
      /** Background reader. Started only while Home is resumed and show_stats is on. */
-@@ -2347,13 +2675,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2390,13 +2718,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          // showing a dash that never fills in.
          StringBuilder line = new StringBuilder();
          if (cpu >= 0) line.append(getString(R.string.stats_cpu, cpu));
@@ -2248,7 +2248,7 @@ index 4ecee61b7..8a10ef024 100644
      // -1: need another sample. -2: this source cannot be read (Android 9 hides /proc/stat from apps).
      private static final int CPU_UNREADABLE = -2;
      private long cpuTotalPrev = -1, cpuIdlePrev = -1;
-@@ -3044,7 +3383,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3101,7 +3440,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              text = stub || icon == R.drawable.ic_ethernet ? "" : name;
              SpannableString label = new SpannableString(text + " " + badge);
              label.setSpan(span, text.length() + 1, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -2261,7 +2261,7 @@ index 4ecee61b7..8a10ef024 100644
          } else if (!TextUtils.equals(btnWifi.getText(), text)) {
              btnWifi.setText(text);
          }
-@@ -3087,6 +3430,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3144,6 +3487,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private View btnLibraryTop;
      /** The open library came from that button: closing it returns there instead of scrolling to the grid's end. */
      private boolean libraryFromTopBar;
@@ -2270,7 +2270,44 @@ index 4ecee61b7..8a10ef024 100644
      /** The open library came from the VPN pill (vpn_pill, no VPN app): closing it returns there while the pill still shows. */
      private boolean libraryFromVpnPill;
  
-@@ -3288,9 +3633,36 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3168,6 +3513,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+      * for Inputs, and a tree or a star for Settings.
+      */
+     private void applyFestiveSkin(TextView inputs, TextView settings) {
++        if (festival.isTet()) {
++            // CleanTV/VGS: Tết — a red lantern lit by the connection, a lì xì envelope for Inputs, hoa mai for Settings.
++            TetLanternDrawable lantern = new TetLanternDrawable(density);
++            TetIconDrawable lixi = new TetIconDrawable(density, TetIconDrawable.LIXI);
++            TetIconDrawable mai = new TetIconDrawable(density, TetIconDrawable.MAI);
++            lantern.setReducedMotion(reducedMotion);
++            lixi.setReducedMotion(reducedMotion);
++            mai.setReducedMotion(reducedMotion);
++            lamp = lantern;
++            setFestiveIcon(inputs, lixi);
++            setFestiveIcon(btnWifi, lantern);
++            setFestiveIcon(settings, mai);
++            addFocusAction(inputs, lixi::nudge);
++            addFocusAction(settings, mai::nudge);
++            return;
++        }
+         if (festival.isWinter()) {
+             bell = new BellDrawable(density);
+             FairyLightsDrawable lights = new FairyLightsDrawable(density, festival.isNewYear());
+@@ -3237,6 +3598,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+             bats.play(16, 2800, () -> root.removeView(bats));
+             return;
+         }
++        if (festival.isTet()) {
++            PetalShowerView mai = new PetalShowerView(this, true);
++            root.addView(mai, new FrameLayout.LayoutParams(
++                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
++            mai.play(70, 3200, () -> root.removeView(mai));
++            return;
++        }
+         if (festival.isWinter()) {
+             boolean newYear = festival.isNewYear();
+             SnowfallView snow = new SnowfallView(this, newYear);
+@@ -3370,9 +3738,36 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              openInput(bootInputId);
              return true;
          }
@@ -2309,7 +2346,7 @@ index 4ecee61b7..8a10ef024 100644
      }
  
      /** open_on_start_on_wake: the remote's power button is a light sleep on some sets, with no boot for
-@@ -3298,7 +3670,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3380,7 +3775,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private void openStartAppOnWake() {
          String app = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).getString(OpenOnStart.KEY, "");
          if (app.isEmpty() || app.equals(getPackageName())) return;
@@ -2318,7 +2355,7 @@ index 4ecee61b7..8a10ef024 100644
          if (i != null) openWhenReady(i);
      }
  
-@@ -3363,7 +3735,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3451,7 +3846,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
       *  source number; "HW8=-" leaves that input out of the Inputs menu (a port the board reports but the set
       *  does not have). Returns the number, -1 for a left-out input, or null when the input is not listed. */
      private Integer mappedSource(String inputId) {
@@ -2352,7 +2389,7 @@ index 4ecee61b7..8a10ef024 100644
      }
  
      /** Switches to a passthrough input (HDMI, AV). An input mapped in `input_sources` is opened by sending
-@@ -3734,6 +4131,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3822,6 +4242,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              status.setText(network);
              status.setVisibility(View.VISIBLE);
          }
@@ -2364,7 +2401,7 @@ index 4ecee61b7..8a10ef024 100644
          addInputRow(rows, popup, R.drawable.ic_swap_vert, getString(R.string.reorder), -1, this::toggleReorder);
          if (launcherSettingsButton) {
              addInputRow(rows, popup, R.drawable.ic_home_settings_pill, getString(R.string.launcher_settings), -1,
-@@ -3765,11 +4167,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3853,11 +4278,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  if (vendor != null) open(vendor);
              });
          }
@@ -2387,7 +2424,7 @@ index 4ecee61b7..8a10ef024 100644
          panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
          popup.setWidth(Math.max((int) (200 * density), panel.getMeasuredWidth()));
          // Hebrew puts Settings at the left of the header: grow the menu inward from it.
-@@ -3895,9 +4307,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3983,9 +4418,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              pickUp(at);
              Toast.makeText(this, R.string.reorder_hint, Toast.LENGTH_LONG).show();
          });
@@ -2404,7 +2441,7 @@ index 4ecee61b7..8a10ef024 100644
          });
          // Some firmware has no App info page at all; a row that only toasts "can't open" helps nobody.
          Intent info = SystemSettings.appInfo(this, pkg);
-@@ -3919,10 +4335,143 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -4007,10 +4446,143 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              panel.animate().alpha(1f).scaleY(1f).translationY(0f).setDuration(220)
                      .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
          }
@@ -2550,7 +2587,7 @@ index 4ecee61b7..8a10ef024 100644
          row.findViewById(R.id.dot).setVisibility(View.GONE);
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/NowPlaying.java b/launcher/app/src/main/java/com/gathin/tvhome/NowPlaying.java
 new file mode 100644
-index 000000000..f9fc85771
+index 00000000..f9fc8577
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/NowPlaying.java
 @@ -0,0 +1,90 @@
@@ -2646,7 +2683,7 @@ index 000000000..f9fc85771
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/NowPlayingListener.java b/launcher/app/src/main/java/com/gathin/tvhome/NowPlayingListener.java
 new file mode 100644
-index 000000000..6481c45df
+index 00000000..6481c45d
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/NowPlayingListener.java
 @@ -0,0 +1,18 @@
@@ -2669,7 +2706,7 @@ index 000000000..6481c45df
 +
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/OpenOnStart.java b/launcher/app/src/main/java/com/gathin/tvhome/OpenOnStart.java
-index 3bc5b1224..8681b934b 100644
+index 3bc5b122..8681b934 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/OpenOnStart.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/OpenOnStart.java
 @@ -53,6 +53,15 @@ final class OpenOnStart {
@@ -2688,8 +2725,87 @@ index 3bc5b1224..8681b934b 100644
      /** The app's TV entry point, or its phone one; null when it is uninstalled or disabled, so Home stays. */
      static Intent intent(PackageManager pm, String pkg) {
          Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/PetalShowerView.java b/launcher/app/src/main/java/com/gathin/tvhome/PetalShowerView.java
+index a32bea78..a82dba91 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/PetalShowerView.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/PetalShowerView.java
+@@ -21,6 +21,9 @@ public final class PetalShowerView extends View {
+ 
+     private static final int[] COLORS = {0xFFFF8C1A, 0xFFFFB627, 0xFFF26A0D, 0xFFFFC93C, 0xFFE85D04};
+     private static final int EDGE = 0xFF7A2800;
++    /** CleanTV/VGS: the Tết skin's shower, yellow apricot-blossom (hoa mai) petals with a few red ones. */
++    private static final int[] MAI_COLORS = {0xFFFFD21F, 0xFFFFE066, 0xFFF2B705, 0xFFFFC300, 0xFFE8231C};
++    private final int[] colors;
+     private static final double TAU = 2 * Math.PI;
+ 
+     private final float density;
+@@ -52,7 +55,17 @@ public final class PetalShowerView extends View {
+     }
+ 
+     public PetalShowerView(Context context, AttributeSet attrs, int defStyleAttr) {
++        this(context, attrs, defStyleAttr, false);
++    }
++
++    /** CleanTV/VGS: {@code mai} plays round yellow hoa mai petals instead of marigold ones. */
++    public PetalShowerView(Context context, boolean mai) {
++        this(context, null, 0, mai);
++    }
++
++    private PetalShowerView(Context context, AttributeSet attrs, int defStyleAttr, boolean mai) {
+         super(context, attrs, defStyleAttr);
++        colors = mai ? MAI_COLORS : COLORS;
+         density = context.getResources().getDisplayMetrics().density;
+         setFocusable(false);
+         setClickable(false);
+@@ -61,7 +74,7 @@ public final class PetalShowerView extends View {
+ 
+         Random seeded = new Random(0x9E7A1L);
+         for (int i = 0; i < shapes.length; i++) {
+-            shapes[i] = petalShape(seeded);
++            shapes[i] = mai ? maiPetal(seeded) : petalShape(seeded);
+             veins[i] = veinPath(seeded);
+         }
+         edge.setStyle(Paint.Style.STROKE);
+@@ -100,7 +113,7 @@ public final class PetalShowerView extends View {
+             spin[i] = (40f + rnd.nextFloat() * 120f) * (rnd.nextBoolean() ? 1f : -1f); // degrees per second
+             flipFreq[i] = 0.4f + rnd.nextFloat();           // Hz
+             flipPhase[i] = rnd.nextFloat() * (float) TAU;
+-            color[i] = rnd.nextInt(COLORS.length);
++            color[i] = rnd.nextInt(colors.length);
+             shape[i] = rnd.nextInt(shapes.length);
+         }
+         playing = true;
+@@ -149,7 +162,7 @@ public final class PetalShowerView extends View {
+ 
+             // turned edge-on it looks darker; the back is darker still
+             float shade = (flip < 0f ? 0.78f : 1f) * (0.8f + 0.2f * Math.abs(flip));
+-            int base = COLORS[color[i]];
++            int base = colors[color[i]];
+             fill.setColor(scale(base, shade));
+             fill.setAlpha(a);
+             edge.setColor(scale(base, 0.55f));
+@@ -205,6 +218,19 @@ public final class PetalShowerView extends View {
+         return p;
+     }
+ 
++    /** CleanTV/VGS: one hoa mai petal, 1 unit tall: a rounded spoon, wide and round at the top, narrow at the base. */
++    private static Path maiPetal(Random r) {
++        Path p = new Path();
++        float w = 0.38f + 0.06f * r.nextFloat();
++        p.moveTo(0f, 0.5f);
++        p.cubicTo(-0.12f, 0.36f, -w, 0.1f, -w, -0.12f);
++        p.cubicTo(-w, -0.42f, -0.12f, -0.52f, 0f, -0.5f);
++        p.cubicTo(0.12f, -0.52f, w, -0.42f, w, -0.12f);
++        p.cubicTo(w, 0.1f, 0.12f, 0.36f, 0f, 0.5f);
++        p.close();
++        return p;
++    }
++
+     private static Path veinPath(Random r) {
+         Path p = new Path();
+         float bend = (r.nextFloat() - 0.5f) * 0.06f;
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
-index 4d65ff24a..0a74a4372 100644
+index 4d65ff24..0a74a437 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/QuickSettingsActivity.java
 @@ -42,9 +42,31 @@ public final class QuickSettingsActivity extends Activity {
@@ -2747,7 +2863,7 @@ index 4d65ff24a..0a74a4372 100644
                  startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/QuietBehind.java b/launcher/app/src/main/java/com/gathin/tvhome/QuietBehind.java
 new file mode 100644
-index 000000000..bfe1a4e8d
+index 00000000..bfe1a4e8
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/QuietBehind.java
 @@ -0,0 +1,40 @@
@@ -2792,7 +2908,7 @@ index 000000000..bfe1a4e8d
 +    }
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java b/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java
-index a41166410..2aa7c0dd6 100644
+index 9256ccc3..56cf6cdc 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java
 @@ -121,6 +121,8 @@ final class RemoteKeys {
@@ -2833,7 +2949,7 @@ index a41166410..2aa7c0dd6 100644
          if (presses == null) {
              Handler handler = new Handler(Looper.getMainLooper());
              presses = new Presses(new Presses.Timer() {
-@@ -225,6 +233,27 @@ final class RemoteKeys {
+@@ -237,6 +245,27 @@ final class RemoteKeys {
          if (presses != null) presses.release(helper);
      }
  
@@ -2863,7 +2979,7 @@ index a41166410..2aa7c0dd6 100644
       * since a key pressed together with another can report the other's. Both services get every event, so a DOWN
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/SleepTimer.java b/launcher/app/src/main/java/com/gathin/tvhome/SleepTimer.java
 new file mode 100644
-index 000000000..893ad6c35
+index 00000000..893ad6c3
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/SleepTimer.java
 @@ -0,0 +1,66 @@
@@ -2934,7 +3050,7 @@ index 000000000..893ad6c35
 +    }
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/SystemSettings.java b/launcher/app/src/main/java/com/gathin/tvhome/SystemSettings.java
-index 0c0e03b6a..2c3e406d2 100644
+index 0c0e03b6..2c3e406d 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/SystemSettings.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/SystemSettings.java
 @@ -39,6 +39,16 @@ final class SystemSettings {
@@ -2962,8 +3078,498 @@ index 0c0e03b6a..2c3e406d2 100644
          Intent info = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
          return context.getPackageManager().resolveActivity(info, PackageManager.MATCH_DEFAULT_ONLY) != null ? info : null;
      }
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/TetIconDrawable.java b/launcher/app/src/main/java/com/gathin/tvhome/TetIconDrawable.java
+new file mode 100644
+index 00000000..afceb0cd
+--- /dev/null
++++ b/launcher/app/src/main/java/com/gathin/tvhome/TetIconDrawable.java
+@@ -0,0 +1,224 @@
++package com.gathin.tvhome;
++
++import android.animation.Animator;
++import android.animation.AnimatorListenerAdapter;
++import android.animation.ValueAnimator;
++import android.graphics.Canvas;
++import android.graphics.ColorFilter;
++import android.graphics.LinearGradient;
++import android.graphics.Paint;
++import android.graphics.Path;
++import android.graphics.PixelFormat;
++import android.graphics.RadialGradient;
++import android.graphics.Rect;
++import android.graphics.RectF;
++import android.graphics.Shader;
++import android.graphics.drawable.Drawable;
++import android.view.animation.LinearInterpolator;
++
++import androidx.annotation.NonNull;
++import androidx.annotation.Nullable;
++
++/**
++ * CleanTV/VGS: pill icons for the Tết skin. {@link #MAI}, for Settings, is a yellow apricot blossom (hoa mai): five
++ * round petals, a red-orange heart and stamens, that turns a fifth of a turn and glints when focused.
++ * {@link #LIXI}, for Inputs, is a red envelope (bao lì xì) with a gold flap and a gold coin seal, that wiggles
++ * when focused. Drawn in a 24 x 24 unit box with dark outlines; the motion plays once per {@link #nudge()} and
++ * reduced motion leaves it still.
++ */
++public final class TetIconDrawable extends Drawable {
++
++    static final int MAI = 0, LIXI = 1;
++
++    private static final float BOX = 24f;
++    private static final long MAI_MS = 700, LIXI_MS = 800;
++    private static final int GOLD = 0xFFFFC53D, OUTLINE = 0xFF3A1A06;
++
++    private final int kind;
++    private final float density;
++    private final Path petals = new Path(), flap = new Path();
++    private final Paint petalPaint, heartPaint, stamenPaint, edgePaint, envPaint, flapPaint, sealPaint, glintPaint;
++    private final Paint[] paints;
++    private final ValueAnimator animator;
++    private float t = -1f;
++    private boolean reduced;
++    private int alpha = 255;
++
++    public TetIconDrawable(float density, int kind) {
++        this.kind = kind;
++        this.density = density;
++        for (int k = 0; k < 5; k++) {
++            double a = -Math.PI / 2 + k * 2 * Math.PI / 5;
++            float cx = 12f + 5.2f * (float) Math.cos(a), cy = 12f + 5.2f * (float) Math.sin(a);
++            Path p = new Path();
++            p.addCircle(cx, cy, 4.3f, Path.Direction.CW);
++            petals.op(p, Path.Op.UNION);
++        }
++        flap.moveTo(4.4f, 6.4f);
++        flap.lineTo(19.6f, 6.4f);
++        flap.lineTo(12f, 12.4f);
++        flap.close();
++
++        petalPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        petalPaint.setShader(new RadialGradient(12f, 12f, 10f,
++                new int[]{0xFFFFE680, 0xFFFFD21F, 0xFFF2A900}, new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
++        heartPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        heartPaint.setColor(0xFFE8590C);
++        stamenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        stamenPaint.setStyle(Paint.Style.STROKE);
++        stamenPaint.setStrokeCap(Paint.Cap.ROUND);
++        stamenPaint.setStrokeWidth(0.55f);
++        stamenPaint.setColor(0xFFB34700);
++        edgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        edgePaint.setStyle(Paint.Style.STROKE);
++        edgePaint.setStrokeWidth(0.7f);
++        edgePaint.setStrokeJoin(Paint.Join.ROUND);
++        edgePaint.setColor(OUTLINE);
++        envPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        envPaint.setShader(new LinearGradient(0f, 5f, 0f, 21f,
++                new int[]{0xFFF03A2E, 0xFFC8161D, 0xFF9C0F14}, null, Shader.TileMode.CLAMP));
++        flapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        flapPaint.setColor(0xFFB3121A);
++        sealPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        sealPaint.setShader(new LinearGradient(0f, 10f, 0f, 16f,
++                new int[]{0xFFFFE28A, GOLD, 0xFFE89A12}, null, Shader.TileMode.CLAMP));
++        glintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        glintPaint.setStyle(Paint.Style.STROKE);
++        glintPaint.setStrokeCap(Paint.Cap.ROUND);
++        glintPaint.setStrokeWidth(0.8f);
++        glintPaint.setColor(0xFFFFF4C8);
++        paints = new Paint[]{petalPaint, heartPaint, stamenPaint, edgePaint, envPaint, flapPaint, sealPaint, glintPaint};
++
++        animator = ValueAnimator.ofFloat(0f, 1f);
++        animator.setDuration(kind == MAI ? MAI_MS : LIXI_MS);
++        animator.setInterpolator(new LinearInterpolator());
++        animator.addUpdateListener(a -> {
++            t = (float) a.getAnimatedValue();
++            invalidateSelf();
++        });
++        animator.addListener(new AnimatorListenerAdapter() {
++            @Override
++            public void onAnimationEnd(Animator a) {
++                t = -1f;
++                invalidateSelf();
++            }
++        });
++    }
++
++    /** The focus motion: the blossom turns and glints; the envelope wiggles and settles. */
++    public void nudge() {
++        if (reduced) return;
++        animator.cancel();
++        animator.start();
++    }
++
++    /** With reduced motion {@link #nudge()} does nothing and a motion in progress stops at rest. */
++    public void setReducedMotion(boolean reducedMotion) {
++        reduced = reducedMotion;
++        if (reduced && animator.isRunning()) animator.cancel();
++    }
++
++    @Override
++    public void draw(@NonNull Canvas c) {
++        Rect b = getBounds();
++        if (b.isEmpty()) return;
++        int save = c.save();
++        c.translate(b.left, b.top);
++        c.scale(b.width() / BOX, b.height() / BOX);
++        for (Paint p : paints) p.setAlpha(alpha);
++        if (kind == MAI) drawMai(c); else drawLixi(c);
++        c.restoreToCount(save);
++    }
++
++    private void drawMai(Canvas c) {
++        float turn = 0f, glow = 0f;
++        if (t >= 0f) {
++            float e = 1f - (1f - t) * (1f - t) * (1f - t);   // ease out
++            turn = 72f * e;
++            glow = (float) Math.sin(t * Math.PI);
++        }
++        c.save();
++        c.rotate(turn, 12f, 12f);
++        c.drawPath(petals, petalPaint);
++        c.drawPath(petals, edgePaint);
++        // stamens fanning out from the heart, between the petals
++        for (int k = 0; k < 10; k++) {
++            double a = -Math.PI / 2 + Math.PI / 5 * k + Math.PI / 10;
++            float dx = (float) Math.cos(a), dy = (float) Math.sin(a);
++            c.drawLine(12f + dx * 1.6f, 12f + dy * 1.6f, 12f + dx * 4.2f, 12f + dy * 4.2f, stamenPaint);
++            c.drawCircle(12f + dx * 4.4f, 12f + dy * 4.4f, 0.45f, stamenPaint);
++        }
++        c.drawCircle(12f, 12f, 1.9f, heartPaint);
++        c.drawCircle(12f, 12f, 1.9f, edgePaint);
++        c.restore();
++        if (glow > 0f) drawGlint(c, 19.4f, 4.6f, 2.6f, glow);
++    }
++
++    private void drawLixi(Canvas c) {
++        float wiggle = 0f, glow = 0f;
++        if (t >= 0f) {
++            // a damped wiggle of about 9 degrees about the envelope's foot
++            wiggle = 9f * (float) (Math.sin(t * 2 * Math.PI * 2.5) * Math.exp(-3.4 * t));
++            glow = (float) Math.sin(t * Math.PI);
++        }
++        c.save();
++        c.rotate(wiggle, 12f, 21f);
++        RectF env = new RectF(4.4f, 3.2f, 19.6f, 21f);
++        c.drawRoundRect(env, 1.6f, 1.6f, envPaint);
++        c.drawPath(flap, flapPaint);
++        c.drawPath(flap, edgePaint);
++        c.drawRoundRect(env, 1.6f, 1.6f, edgePaint);
++        // the gold coin seal where the flap closes, with its square hole
++        c.drawCircle(12f, 12.4f, 2.9f, sealPaint);
++        c.drawCircle(12f, 12.4f, 2.9f, edgePaint);
++        c.drawRect(11.2f, 11.6f, 12.8f, 13.2f, edgePaint);
++        // a gold band at the foot
++        c.drawRect(5.4f, 17.4f, 18.6f, 18.4f, sealPaint);
++        c.restore();
++        if (glow > 0f) drawGlint(c, 18.6f, 4.2f, 2.4f, glow);
++    }
++
++    /** Four short rays around a point. */
++    private void drawGlint(Canvas c, float cx, float cy, float r, float strength) {
++        glintPaint.setAlpha((int) (alpha * strength));
++        for (int k = 0; k < 4; k++) {
++            double a = k * Math.PI / 2;
++            float dx = (float) Math.cos(a), dy = (float) Math.sin(a);
++            c.drawLine(cx + dx * r * 0.35f, cy + dy * r * 0.35f, cx + dx * r, cy + dy * r, glintPaint);
++        }
++    }
++
++    @Override
++    public int getIntrinsicWidth() {
++        return Math.round(BOX * density);
++    }
++
++    @Override
++    public int getIntrinsicHeight() {
++        return Math.round(BOX * density);
++    }
++
++    @Override
++    public void setAlpha(int alpha) {
++        if (this.alpha == alpha) return;
++        this.alpha = alpha;
++        invalidateSelf();
++    }
++
++    @Override
++    public int getAlpha() {
++        return alpha;
++    }
++
++    @Override
++    public void setColorFilter(@Nullable ColorFilter filter) {
++        for (Paint p : paints) p.setColorFilter(filter);
++        invalidateSelf();
++    }
++
++    @Override
++    @SuppressWarnings("deprecation")
++    public int getOpacity() {
++        return PixelFormat.TRANSLUCENT;
++    }
++}
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/TetLanternDrawable.java b/launcher/app/src/main/java/com/gathin/tvhome/TetLanternDrawable.java
+new file mode 100644
+index 00000000..6b5988e4
+--- /dev/null
++++ b/launcher/app/src/main/java/com/gathin/tvhome/TetLanternDrawable.java
+@@ -0,0 +1,254 @@
++package com.gathin.tvhome;
++
++import android.graphics.Canvas;
++import android.graphics.ColorFilter;
++import android.graphics.LinearGradient;
++import android.graphics.Paint;
++import android.graphics.Path;
++import android.graphics.PixelFormat;
++import android.graphics.RadialGradient;
++import android.graphics.Rect;
++import android.graphics.RectF;
++import android.graphics.Shader;
++import android.graphics.drawable.Drawable;
++import android.os.SystemClock;
++
++import androidx.annotation.NonNull;
++import androidx.annotation.Nullable;
++
++/**
++ * CleanTV/VGS: the network pill's icon for the Tết skin, a red lantern (đèn lồng) with gold caps and a tassel. The
++ * candle inside follows the connection like the diya's flame: dark when offline, brighter with a stronger signal,
++ * a gentle flicker on Wi-Fi and a steady light on Ethernet. Drawn in a 24 x 24 unit box; reduced motion keeps it still.
++ */
++public final class TetLanternDrawable extends Drawable implements FestiveLamp {
++
++    private static final float BOX = 24f;
++    private static final long FRAME_MS = 66, FADE_MS = 350;
++    /** How brightly the lantern glows at each level; index 0 is dark. */
++    private static final float[] LEVEL_GLOW = {0f, 0.5f, 0.68f, 0.85f, 1f};
++    private static final int GOLD = 0xFFFFC53D, GOLD_DARK = 0xFFB97A0C, OUTLINE = 0xFF3A0A06;
++
++    private final float density;
++    private final Path body = new Path();
++    private final RectF bodyBox = new RectF(4.6f, 6.2f, 19.4f, 18.6f);
++    private final Paint bodyPaint, ribPaint, capPaint, edgePaint, stringPaint, glowPaint;
++    private final Paint[] paints;
++    private final long epoch = SystemClock.uptimeMillis();
++
++    private int level = 4;
++    private boolean primed, running, steady, reduced;
++    private float glowFrom = 1f, glowTo = 1f;
++    private long fadeStart;
++    private int alpha = 255;
++
++    private final Runnable tick = new Runnable() {
++        @Override
++        public void run() {
++            invalidateSelf();
++            if (wantsFrames()) scheduleSelf(this, SystemClock.uptimeMillis() + FRAME_MS);
++        }
++    };
++
++    public TetLanternDrawable(float density) {
++        this.density = density;
++        body.addOval(bodyBox, Path.Direction.CW);
++        bodyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        ribPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        ribPaint.setStyle(Paint.Style.STROKE);
++        ribPaint.setStrokeWidth(0.55f);
++        capPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        capPaint.setShader(new LinearGradient(0f, 0f, 0f, 2f, new int[]{GOLD, GOLD_DARK}, null, Shader.TileMode.MIRROR));
++        edgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        edgePaint.setStyle(Paint.Style.STROKE);
++        edgePaint.setStrokeWidth(0.7f);
++        edgePaint.setStrokeJoin(Paint.Join.ROUND);
++        edgePaint.setColor(OUTLINE);
++        stringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        stringPaint.setStyle(Paint.Style.STROKE);
++        stringPaint.setStrokeCap(Paint.Cap.ROUND);
++        stringPaint.setStrokeWidth(0.8f);
++        stringPaint.setColor(GOLD);
++        glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        paints = new Paint[]{bodyPaint, ribPaint, capPaint, edgePaint, stringPaint, glowPaint};
++    }
++
++    @Override
++    public void setFlame(int newLevel) {
++        int lvl = Math.max(0, Math.min(4, newLevel));
++        long now = SystemClock.uptimeMillis();
++        if (!primed || reduced) {
++            primed = true;
++            level = lvl;
++            glowFrom = glowTo = LEVEL_GLOW[lvl];
++            kick();
++            return;
++        }
++        if (lvl == level) return;
++        glowFrom = glow(now);
++        glowTo = LEVEL_GLOW[lvl];
++        fadeStart = now;
++        level = lvl;
++        kick();
++    }
++
++    @Override
++    public void setSteady(boolean steady) {
++        if (this.steady == steady) return;
++        this.steady = steady;
++        kick();
++    }
++
++    @Override
++    public void setReducedMotion(boolean reducedMotion) {
++        if (reduced == reducedMotion) return;
++        reduced = reducedMotion;
++        if (reduced) glowFrom = glowTo;
++        kick();
++    }
++
++    @Override
++    public void start() {
++        if (running) return;
++        running = true;
++        kick();
++    }
++
++    @Override
++    public void stop() {
++        if (!running) return;
++        running = false;
++        glowFrom = glowTo;
++        kick();
++    }
++
++    @Override
++    public boolean isRunning() {
++        return running;
++    }
++
++    @Override
++    public boolean setVisible(boolean visible, boolean restart) {
++        boolean changed = super.setVisible(visible, restart);
++        if (changed) kick();
++        return changed;
++    }
++
++    private boolean fading(long now) {
++        return glowFrom != glowTo && now - fadeStart < FADE_MS;
++    }
++
++    private boolean wantsFrames() {
++        long now = SystemClock.uptimeMillis();
++        return running && isVisible() && !reduced && ((level > 0 && !steady) || fading(now));
++    }
++
++    private void kick() {
++        unscheduleSelf(tick);
++        if (wantsFrames()) scheduleSelf(tick, SystemClock.uptimeMillis() + FRAME_MS);
++        invalidateSelf();
++    }
++
++    /** The glow now, easing from the last level to the new one. */
++    private float glow(long now) {
++        float p = Math.min(1f, Math.max(0f, (now - fadeStart) / (float) FADE_MS));
++        float e = 1f - (1f - p) * (1f - p);
++        return glowFrom + (glowTo - glowFrom) * e;
++    }
++
++    @Override
++    public void draw(@NonNull Canvas c) {
++        Rect b = getBounds();
++        if (b.isEmpty()) return;
++        long now = SystemClock.uptimeMillis();
++        float g = glow(now);
++        if (g > 0f && !steady && !reduced && running) {
++            // a soft candle flicker: two slow waves, at most about 8 percent
++            float s = (now - epoch) / 1000f;
++            g *= 0.93f + 0.04f * (float) Math.sin(s * 7.3) + 0.03f * (float) Math.sin(s * 12.9 + 1.7);
++        }
++        int save = c.save();
++        c.translate(b.left, b.top);
++        c.scale(b.width() / BOX, b.height() / BOX);
++        for (Paint p : paints) p.setAlpha(alpha);
++
++        // the hanging cord
++        c.drawLine(12f, 0.8f, 12f, 4.6f, stringPaint);
++        // body: dull red when dark, lit from inside by the candle
++        int dark = 0xFF7A1412, lit = 0xFFFF3B1F;
++        int mid = mix(dark, lit, g);
++        bodyPaint.setShader(new RadialGradient(12f, 12.6f, 8.2f,
++                new int[]{mix(mid, 0xFFFFD27A, 0.55f * g), mid, mix(dark, 0xFFB3140F, g)},
++                new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
++        c.drawPath(body, bodyPaint);
++        // ribs: the paper's folds, curving with the body
++        ribPaint.setColor(mix(0xFF4A0806, 0xFF9E1A10, g));
++        ribPaint.setAlpha(alpha);
++        for (float k : new float[]{-0.62f, -0.25f, 0.25f, 0.62f}) {
++            float x = 12f + k * 7.4f;
++            Path rib = new Path();
++            rib.moveTo(12f + k * 4.2f, 6.6f);
++            rib.quadTo(x + k * 1.6f, 12.4f, 12f + k * 4.2f, 18.2f);
++            c.drawPath(rib, ribPaint);
++        }
++        c.drawPath(body, edgePaint);
++        // the inner light spilling out at the centre
++        if (g > 0f) {
++            glowPaint.setShader(new RadialGradient(12f, 12.6f, 4.2f,
++                    new int[]{0xFFFFF1B8, 0x00FFC53D}, null, Shader.TileMode.CLAMP));
++            glowPaint.setAlpha((int) (alpha * 0.85f * g));
++            c.drawCircle(12f, 12.6f, 4.2f, glowPaint);
++        }
++        // gold caps top and bottom
++        RectF top = new RectF(8.2f, 4.4f, 15.8f, 6.9f), bottom = new RectF(8.2f, 17.9f, 15.8f, 20.4f);
++        c.drawRoundRect(top, 0.8f, 0.8f, capPaint);
++        c.drawRoundRect(top, 0.8f, 0.8f, edgePaint);
++        c.drawRoundRect(bottom, 0.8f, 0.8f, capPaint);
++        c.drawRoundRect(bottom, 0.8f, 0.8f, edgePaint);
++        // the tassel
++        for (float x : new float[]{11f, 12f, 13f}) c.drawLine(x, 20.4f, x + (x - 12f) * 0.4f, 23.4f, stringPaint);
++        c.restoreToCount(save);
++    }
++
++    private static int mix(int a, int b, float t) {
++        t = Math.max(0f, Math.min(1f, t));
++        int r = (int) (((a >> 16) & 0xFF) + ((((b >> 16) & 0xFF) - ((a >> 16) & 0xFF)) * t));
++        int gg = (int) (((a >> 8) & 0xFF) + ((((b >> 8) & 0xFF) - ((a >> 8) & 0xFF)) * t));
++        int bb = (int) ((a & 0xFF) + (((b & 0xFF) - (a & 0xFF)) * t));
++        return 0xFF000000 | (r << 16) | (gg << 8) | bb;
++    }
++
++    @Override
++    public int getIntrinsicWidth() {
++        return Math.round(BOX * density);
++    }
++
++    @Override
++    public int getIntrinsicHeight() {
++        return Math.round(BOX * density);
++    }
++
++    @Override
++    public void setAlpha(int alpha) {
++        if (this.alpha == alpha) return;
++        this.alpha = alpha;
++        invalidateSelf();
++    }
++
++    @Override
++    public int getAlpha() {
++        return alpha;
++    }
++
++    @Override
++    public void setColorFilter(@Nullable ColorFilter filter) {
++        for (Paint p : paints) p.setColorFilter(filter);
++        invalidateSelf();
++    }
++
++    @Override
++    @SuppressWarnings("deprecation")
++    public int getOpacity() {
++        return PixelFormat.TRANSLUCENT;
++    }
++}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/ThemeFiles.java b/launcher/app/src/main/java/com/gathin/tvhome/ThemeFiles.java
-index 18fded94d..f6798ffba 100644
+index 18fded94..f6798ffb 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/ThemeFiles.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/ThemeFiles.java
 @@ -17,8 +17,9 @@ final class ThemeFiles {
@@ -2978,7 +3584,7 @@ index 18fded94d..f6798ffba 100644
          if (segments.size() == 2 && WALLPAPERS.equals(segments.get(0))
                  && (collectionImage(segments.get(1)) || WallpaperCaptions.FILE_NAME.equals(segments.get(1)))) {
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/ThemeProvider.java b/launcher/app/src/main/java/com/gathin/tvhome/ThemeProvider.java
-index 183f9c18b..b591df7f1 100644
+index 183f9c18..b591df7f 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/ThemeProvider.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/ThemeProvider.java
 @@ -50,6 +50,11 @@ public class ThemeProvider extends ContentProvider {
@@ -2995,7 +3601,7 @@ index 183f9c18b..b591df7f1 100644
          } catch (FileNotFoundException e) {
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/Weather.java b/launcher/app/src/main/java/com/gathin/tvhome/Weather.java
 new file mode 100644
-index 000000000..a62e5fe81
+index 00000000..a62e5fe8
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/Weather.java
 @@ -0,0 +1,180 @@
@@ -3181,7 +3787,7 @@ index 000000000..a62e5fe81
 +}
 diff --git a/launcher/app/src/main/res/drawable/cum_bg.xml b/launcher/app/src/main/res/drawable/cum_bg.xml
 new file mode 100644
-index 000000000..c4d4ff93a
+index 00000000..c4d4ff93
 --- /dev/null
 +++ b/launcher/app/src/main/res/drawable/cum_bg.xml
 @@ -0,0 +1,7 @@
@@ -3194,7 +3800,7 @@ index 000000000..c4d4ff93a
 +</shape>
 diff --git a/launcher/app/src/main/res/drawable/cum_nut_bg.xml b/launcher/app/src/main/res/drawable/cum_nut_bg.xml
 new file mode 100644
-index 000000000..5e5b765a3
+index 00000000..5e5b765a
 --- /dev/null
 +++ b/launcher/app/src/main/res/drawable/cum_nut_bg.xml
 @@ -0,0 +1,11 @@
@@ -3211,7 +3817,7 @@ index 000000000..5e5b765a3
 +</selector>
 diff --git a/launcher/app/src/main/res/drawable/ic_bluetooth.xml b/launcher/app/src/main/res/drawable/ic_bluetooth.xml
 new file mode 100644
-index 000000000..8f6aee087
+index 00000000..8f6aee08
 --- /dev/null
 +++ b/launcher/app/src/main/res/drawable/ic_bluetooth.xml
 @@ -0,0 +1,7 @@
@@ -3224,7 +3830,7 @@ index 000000000..8f6aee087
 +</vector>
 diff --git a/launcher/app/src/main/res/drawable/ic_da_nhiem.xml b/launcher/app/src/main/res/drawable/ic_da_nhiem.xml
 new file mode 100644
-index 000000000..3ca9875ec
+index 00000000..3ca9875e
 --- /dev/null
 +++ b/launcher/app/src/main/res/drawable/ic_da_nhiem.xml
 @@ -0,0 +1,10 @@
@@ -3240,7 +3846,7 @@ index 000000000..3ca9875ec
 +</vector>
 diff --git a/launcher/app/src/main/res/drawable/ic_dream.xml b/launcher/app/src/main/res/drawable/ic_dream.xml
 new file mode 100644
-index 000000000..82ac6d8dc
+index 00000000..82ac6d8d
 --- /dev/null
 +++ b/launcher/app/src/main/res/drawable/ic_dream.xml
 @@ -0,0 +1,7 @@
@@ -3253,7 +3859,7 @@ index 000000000..82ac6d8dc
 +</vector>
 diff --git a/launcher/app/src/main/res/drawable/ic_hen_tat.xml b/launcher/app/src/main/res/drawable/ic_hen_tat.xml
 new file mode 100644
-index 000000000..4cee42f90
+index 00000000..4cee42f9
 --- /dev/null
 +++ b/launcher/app/src/main/res/drawable/ic_hen_tat.xml
 @@ -0,0 +1,7 @@
@@ -3266,7 +3872,7 @@ index 000000000..4cee42f90
 +</vector>
 diff --git a/launcher/app/src/main/res/drawable/ic_ngu.xml b/launcher/app/src/main/res/drawable/ic_ngu.xml
 new file mode 100644
-index 000000000..de95d30c8
+index 00000000..de95d30c
 --- /dev/null
 +++ b/launcher/app/src/main/res/drawable/ic_ngu.xml
 @@ -0,0 +1,7 @@
@@ -3279,7 +3885,7 @@ index 000000000..de95d30c8
 +</vector>
 diff --git a/launcher/app/src/main/res/drawable/ic_now_playing.xml b/launcher/app/src/main/res/drawable/ic_now_playing.xml
 new file mode 100644
-index 000000000..51f008157
+index 00000000..51f00815
 --- /dev/null
 +++ b/launcher/app/src/main/res/drawable/ic_now_playing.xml
 @@ -0,0 +1,7 @@
@@ -3292,7 +3898,7 @@ index 000000000..51f008157
 +</vector>
 diff --git a/launcher/app/src/main/res/drawable/ic_tat_hinh.xml b/launcher/app/src/main/res/drawable/ic_tat_hinh.xml
 new file mode 100644
-index 000000000..76a3e3bc7
+index 00000000..76a3e3bc
 --- /dev/null
 +++ b/launcher/app/src/main/res/drawable/ic_tat_hinh.xml
 @@ -0,0 +1,7 @@
@@ -7437,7 +8043,7 @@ z7xnx9f}PshvTXoRz)!CKjGuhI5EY3$$h-Y9>g)S|@QlGQX8@=XFimT<?tjBH$lnc7
 ITU)5~-|iFGX#fBK
 
 diff --git a/launcher/app/src/main/res/font/outfit_extralight.xml b/launcher/app/src/main/res/font/outfit_extralight.xml
-index 397e29898..f12687b65 100644
+index 397e2989..f12687b6 100644
 --- a/launcher/app/src/main/res/font/outfit_extralight.xml
 +++ b/launcher/app/src/main/res/font/outfit_extralight.xml
 @@ -1,13 +1,12 @@
@@ -7457,7 +8063,7 @@ index 397e29898..f12687b65 100644
          tools:targetApi="28" />
  </font-family>
 diff --git a/launcher/app/src/main/res/font/outfit_light.xml b/launcher/app/src/main/res/font/outfit_light.xml
-index 36338658a..6ebb0262b 100644
+index 36338658..6ebb0262 100644
 --- a/launcher/app/src/main/res/font/outfit_light.xml
 +++ b/launcher/app/src/main/res/font/outfit_light.xml
 @@ -1,13 +1,12 @@
@@ -7477,7 +8083,7 @@ index 36338658a..6ebb0262b 100644
          tools:targetApi="28" />
  </font-family>
 diff --git a/launcher/app/src/main/res/font/outfit_medium.xml b/launcher/app/src/main/res/font/outfit_medium.xml
-index 18d769913..ef32b90f4 100644
+index 18d76991..ef32b90f 100644
 --- a/launcher/app/src/main/res/font/outfit_medium.xml
 +++ b/launcher/app/src/main/res/font/outfit_medium.xml
 @@ -1,13 +1,12 @@
@@ -7497,7 +8103,7 @@ index 18d769913..ef32b90f4 100644
          tools:targetApi="28" />
  </font-family>
 diff --git a/launcher/app/src/main/res/font/outfit_regular.xml b/launcher/app/src/main/res/font/outfit_regular.xml
-index 1550b02e6..c7b78eaf0 100644
+index 1550b02e..c7b78eaf 100644
 --- a/launcher/app/src/main/res/font/outfit_regular.xml
 +++ b/launcher/app/src/main/res/font/outfit_regular.xml
 @@ -1,13 +1,12 @@
@@ -7517,10 +8123,10 @@ index 1550b02e6..c7b78eaf0 100644
          tools:targetApi="28" />
  </font-family>
 diff --git a/launcher/app/src/main/res/layout-iw/activity_main.xml b/launcher/app/src/main/res/layout-iw/activity_main.xml
-index 299dedb0f..ae5ebdd4e 100644
+index bfd521bd..e2f04254 100644
 --- a/launcher/app/src/main/res/layout-iw/activity_main.xml
 +++ b/launcher/app/src/main/res/layout-iw/activity_main.xml
-@@ -226,7 +226,7 @@
+@@ -246,7 +246,7 @@
                          android:letterSpacing="0.14"
                          android:textAllCaps="true" />
  
@@ -7530,7 +8136,7 @@ index 299dedb0f..ae5ebdd4e 100644
                              android:id="@+id/lunarDate"
                              android:gravity="right"
 diff --git a/launcher/app/src/main/res/layout/activity_launcher_settings.xml b/launcher/app/src/main/res/layout/activity_launcher_settings.xml
-index 601a7de26..f5fe73b6a 100644
+index 601a7de2..f5fe73b6 100644
 --- a/launcher/app/src/main/res/layout/activity_launcher_settings.xml
 +++ b/launcher/app/src/main/res/layout/activity_launcher_settings.xml
 @@ -169,5 +169,12 @@
@@ -7547,10 +8153,10 @@ index 601a7de26..f5fe73b6a 100644
      </LinearLayout>
  </ScrollView>
 diff --git a/launcher/app/src/main/res/layout/activity_main.xml b/launcher/app/src/main/res/layout/activity_main.xml
-index 4dd006b4a..fb4d85b9d 100644
+index e47bf4bb..989746e3 100644
 --- a/launcher/app/src/main/res/layout/activity_main.xml
 +++ b/launcher/app/src/main/res/layout/activity_main.xml
-@@ -283,7 +283,7 @@
+@@ -302,7 +302,7 @@
                              android:letterSpacing="0.14"
                              android:textAllCaps="true" />
  
@@ -7559,7 +8165,7 @@ index 4dd006b4a..fb4d85b9d 100644
                          <TextView
                              android:id="@+id/lunarDate"
                              android:gravity="left"
-@@ -298,6 +298,22 @@
+@@ -317,6 +317,22 @@
                              android:letterSpacing="0.14"
                              android:textAllCaps="true"
                              android:visibility="gone" />
@@ -7582,7 +8188,7 @@ index 4dd006b4a..fb4d85b9d 100644
                      </LinearLayout>
                  </LinearLayout>
  
-@@ -340,6 +356,15 @@
+@@ -359,6 +375,15 @@
                      android:drawableStart="@drawable/ic_input"
                      android:nextFocusDown="@+id/grid" />
  
@@ -7598,7 +8204,7 @@ index 4dd006b4a..fb4d85b9d 100644
                  <TextView
                      android:id="@+id/btnWifi"
                      style="@style/TopButton"
-@@ -365,6 +390,50 @@
+@@ -384,6 +409,50 @@
                      android:drawableStart="@drawable/ic_swap_vert"
                      android:nextFocusDown="@+id/grid" />
  
@@ -7650,7 +8256,7 @@ index 4dd006b4a..fb4d85b9d 100644
                      android:id="@+id/btnLibraryTop"
                      style="@style/TopButtonIcon"
 diff --git a/launcher/app/src/main/res/layout/dream_clock.xml b/launcher/app/src/main/res/layout/dream_clock.xml
-index b059bfa0d..dc0f6eaba 100644
+index b059bfa0..dc0f6eab 100644
 --- a/launcher/app/src/main/res/layout/dream_clock.xml
 +++ b/launcher/app/src/main/res/layout/dream_clock.xml
 @@ -61,5 +61,18 @@
@@ -7674,7 +8280,7 @@ index b059bfa0d..dc0f6eaba 100644
  </FrameLayout>
 diff --git a/launcher/app/src/main/res/values-vi/fonts.xml b/launcher/app/src/main/res/values-vi/fonts.xml
 deleted file mode 100644
-index 9e58a7d86..000000000
+index 9e58a7d8..00000000
 --- a/launcher/app/src/main/res/values-vi/fonts.xml
 +++ /dev/null
 @@ -1,9 +0,0 @@
@@ -7688,7 +8294,7 @@ index 9e58a7d86..000000000
 -    <string name="font_medium" translatable="false">sans-serif-medium</string>
 -</resources>
 diff --git a/launcher/app/src/main/res/values-vi/strings.xml b/launcher/app/src/main/res/values-vi/strings.xml
-index f5c94d7da..6ff5644c1 100644
+index fe5cf99e..3ec815a8 100644
 --- a/launcher/app/src/main/res/values-vi/strings.xml
 +++ b/launcher/app/src/main/res/values-vi/strings.xml
 @@ -41,9 +41,15 @@
@@ -7707,7 +8313,15 @@ index f5c94d7da..6ff5644c1 100644
      <string name="on">Bật</string>
      <string name="off">Tắt</string>
      <string name="enable">Bật</string>
-@@ -126,4 +132,26 @@
+@@ -82,6 +88,7 @@
+     <string name="festival_halloween_greeting">Chúc mừng Halloween</string>
+     <string name="festival_christmas_greeting">Giáng sinh vui vẻ</string>
+     <string name="festival_new_year_greeting">Chúc mừng năm mới</string>
++    <string name="festival_tet_greeting">Chúc Mừng Năm Mới</string>
+     <string name="stats_memory">Bộ nhớ %1$d / %2$d MB</string>
+     <string name="stats_storage">Còn trống %1$s</string>
+     <string name="rows_below_dock_label">Số hàng dưới dock</string>
+@@ -128,4 +135,26 @@
      <string name="clock_format_system">Hệ thống</string>
      <string name="clock_format_12">12 giờ</string>
      <string name="clock_format_24">24 giờ</string>
@@ -7735,7 +8349,7 @@ index f5c94d7da..6ff5644c1 100644
 +    <string name="vgs_hidden_no_library">Đã ẩn khỏi Home. Muốn hiện lại: trong CleanTV vào Đổi giao diện Home sạch, bật Thư viện app rồi thêm lại từ Thư viện.</string>
  </resources>
 diff --git a/launcher/app/src/main/res/values/fonts.xml b/launcher/app/src/main/res/values/fonts.xml
-index adbb30dbe..91098f5c4 100644
+index adbb30db..91098f5c 100644
 --- a/launcher/app/src/main/res/values/fonts.xml
 +++ b/launcher/app/src/main/res/values/fonts.xml
 @@ -1,8 +1,8 @@
@@ -7750,10 +8364,18 @@ index adbb30dbe..91098f5c4 100644
      <string name="font_light" translatable="false">@font/outfit_light</string>
      <string name="font_extralight" translatable="false">@font/outfit_extralight</string>
 diff --git a/launcher/app/src/main/res/values/strings.xml b/launcher/app/src/main/res/values/strings.xml
-index 2b2b53eb1..b77cc11c4 100644
+index a6d426a1..fd1cea20 100644
 --- a/launcher/app/src/main/res/values/strings.xml
 +++ b/launcher/app/src/main/res/values/strings.xml
-@@ -68,9 +68,15 @@
+@@ -21,6 +21,7 @@
+     <string name="festival_halloween_greeting">Happy Halloween</string>
+     <string name="festival_christmas_greeting">Merry Christmas</string>
+     <string name="festival_new_year_greeting">Happy New Year</string>
++    <string name="festival_tet_greeting">Happy Lunar New Year</string>
+     <string name="ethernet">Ethernet</string>
+     <string name="offline">Offline</string>
+     <string name="not_available">Not available on this TV</string>
+@@ -70,9 +71,15 @@
      <string name="follow_theme_hint">Uses the current theme or built-in layout and motion settings. Pushing or resetting a theme also clears your on-TV choices.</string>
      <string name="tv_settings">TV system settings</string>
      <string name="quick_picture">Display</string>
@@ -7769,7 +8391,7 @@ index 2b2b53eb1..b77cc11c4 100644
      <string name="on">On</string>
      <string name="off">Off</string>
      <string name="enable">Enable</string>
-@@ -158,4 +164,23 @@
+@@ -160,4 +167,23 @@
      <string name="clock_format_system">System</string>
      <string name="clock_format_12">12-hour</string>
      <string name="clock_format_24">24-hour</string>
@@ -7794,7 +8416,7 @@ index 2b2b53eb1..b77cc11c4 100644
 +    <string name="vgs_hidden_no_library">Hidden from Home. To bring it back, turn on the app library in CleanTV (Change the clean Home look) and add it from there.</string>
  </resources>
 diff --git a/launcher/app/src/main/res/xml/home_key_service.xml b/launcher/app/src/main/res/xml/home_key_service.xml
-index 49565e22f..a67dadc93 100644
+index 49565e22..a67dadc9 100644
 --- a/launcher/app/src/main/res/xml/home_key_service.xml
 +++ b/launcher/app/src/main/res/xml/home_key_service.xml
 @@ -2,9 +2,13 @@
@@ -7813,7 +8435,7 @@ index 49565e22f..a67dadc93 100644
 +    android:canRetrieveWindowContent="true"
      android:description="@string/home_key_description" />
 diff --git a/launcher/app/src/test/java/com/gathin/tvhome/RemoteKeysTest.java b/launcher/app/src/test/java/com/gathin/tvhome/RemoteKeysTest.java
-index 9d388d3c6..1b60b9ce8 100644
+index c5a130a3..c4083251 100644
 --- a/launcher/app/src/test/java/com/gathin/tvhome/RemoteKeysTest.java
 +++ b/launcher/app/src/test/java/com/gathin/tvhome/RemoteKeysTest.java
 @@ -108,6 +108,12 @@ public class RemoteKeysTest {
@@ -7831,7 +8453,7 @@ index 9d388d3c6..1b60b9ce8 100644
          Map<Integer, String> keys = parse("4062:input:" + hdmi);
 diff --git a/launcher/app/src/test/java/com/gathin/tvhome/SleepTimerTest.java b/launcher/app/src/test/java/com/gathin/tvhome/SleepTimerTest.java
 new file mode 100644
-index 000000000..fcf5287b1
+index 00000000..fcf5287b
 --- /dev/null
 +++ b/launcher/app/src/test/java/com/gathin/tvhome/SleepTimerTest.java
 @@ -0,0 +1,25 @@
@@ -7858,5 +8480,46 @@ index 000000000..fcf5287b1
 +        assertEquals(0, SleepTimer.minutesLeft(1_000, 1_000));
 +        assertEquals(1, SleepTimer.minutesLeft(61_000, 60_000));
 +        assertEquals(15, SleepTimer.minutesLeft(15 * 60_000L, 0));
++    }
++}
+diff --git a/launcher/app/src/test/java/com/gathin/tvhome/TetFestivalTest.java b/launcher/app/src/test/java/com/gathin/tvhome/TetFestivalTest.java
+new file mode 100644
+index 00000000..cd132eea
+--- /dev/null
++++ b/launcher/app/src/test/java/com/gathin/tvhome/TetFestivalTest.java
+@@ -0,0 +1,35 @@
++package com.gathin.tvhome;
++
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertTrue;
++
++import java.time.LocalDate;
++
++import org.junit.Test;
++
++/** CleanTV/VGS: the Tết skin is its own, not the diya, winter or Halloween one, and ends on its last day. */
++public class TetFestivalTest {
++
++    @Test
++    public void tetIsItsOwnSkin() {
++        Festival f = Festival.parse("Tet", "2027-02-20", "", "");
++        assertTrue(f.isTet());
++        assertFalse(f.isWinter());
++        assertFalse(f.isHalloween());
++        assertFalse(f.isNewYear());
++    }
++
++    @Test
++    public void tetEndsAfterRamThangGieng() {
++        Festival f = Festival.parse("tet", "2027-02-20", "", "");
++        assertTrue(f.active(LocalDate.of(2027, 2, 6)));
++        assertTrue(f.active(LocalDate.of(2027, 2, 20)));
++        assertFalse(f.active(LocalDate.of(2027, 2, 21)));
++    }
++
++    @Test
++    public void otherSkinsAreNotTet() {
++        assertFalse(Festival.parse("new-year", "", "", "").isTet());
++        assertFalse(Festival.NONE.isTet());
 +    }
 +}
