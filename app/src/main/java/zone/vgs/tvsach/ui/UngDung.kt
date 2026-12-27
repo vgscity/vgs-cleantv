@@ -124,7 +124,9 @@ fun UngDung(vm: PhienLamViec = viewModel()) {
                 if (zone.vgs.tvsach.ManHinh.laTv) Modifier.widthIn(max = 820.dp).padding(top = 12.dp) else Modifier.fillMaxWidth())) {
                 ThanhTren(vm)
                 buoc(vm.man)?.let { ThanhBuoc(it) }
-                Box(Modifier.weight(1f)) {
+                // App chạy tràn viền nên adjustResize không co màn khi bàn phím hiện: màn Kết nối tự chừa chỗ
+                // cho bàn phím, để ô IP đang gõ cuộn lên trên bàn phím (góp ý 27/12/2026).
+                Box(Modifier.weight(1f).then(if (vm.man == Man.KET_NOI) Modifier.imePadding() else Modifier)) {
                     when (vm.man) {
                         Man.CHINH -> ManChinh(vm)
                         Man.KET_NOI -> ManKetNoi(vm)
@@ -567,8 +569,9 @@ private fun ManKetNoi(vm: PhienLamViec) = Cuon {
     }
     Gap(t("Nhập IP tay", "Enter IP manually"), Icons.Rounded.Keyboard, moSan = true) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(vm.ip, { vm.ip = it.trim() }, label = { Text(t("IP tivi", "TV IP")) }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.thoatOTv().weight(1f), shape = RoundedCornerShape(12.dp))
+            // Bàn phím số; máy để tiếng Việt có thể ra dấu phẩy thay dấu chấm nên tự đổi lại.
+            OutlinedTextField(vm.ip, { vm.ip = it.trim().replace(',', '.') }, label = { Text(t("IP tivi", "TV IP")) }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.thoatOTv().weight(1f), shape = RoundedCornerShape(12.dp))
             OutlinedTextField(vm.cong, { vm.cong = it.filter(Char::isDigit) }, label = { Text(t("Cổng", "Port")) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.thoatOTv().width(100.dp), shape = RoundedCornerShape(12.dp))
         }

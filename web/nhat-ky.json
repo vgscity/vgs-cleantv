@@ -1,5 +1,15 @@
 [
  {
+  "ban": "4.1.20",
+  "ngay": "2026-12-27",
+  "vi": [
+   "Màn Kết nối: gõ IP không còn bị bàn phím che, ô IP dùng bàn phím số cho dễ nhập."
+  ],
+  "en": [
+   "Connect screen: the keyboard no longer covers the IP box, and the IP box opens a number keypad."
+  ]
+ },
+ {
   "ban": "4.1.19",
   "ngay": "2026-12-26",
   "vi": [
