@@ -18,7 +18,7 @@
 {
 "khoa": "live_tv_package",
 "kieu": "chu",
-"moTa": "The Live TV app and, if it has no leanback entry, the action to start it with. That action goes out as new Intent(live_tv_action) with the package, so tools/manage.py's set refuses one that is not a dotted intent action (or empty): a package/.Activity component or a display name resolves nothing, and the Live TV row leaves the Inputs menu",
+"moTa": "The Live TV app and, if it has no leanback entry, the action to start it with. That action goes out as new Intent(live_tv_action) with the package, so tools/manage.py's set refuses one that is not a dotted intent action: a package/.Activity component or a display name resolves nothing, and the Live TV row leaves the Inputs menu. Empty is kept and means no action, so the app's own leanback launch e",
 "canThan": true,
 "ten": "App xem truyền hình (Live TV)",
 "moTaVi": "Tên gói app xem kênh truyền hình của tivi, dùng cho nút Live TV và mục Nguồn vào."
@@ -26,7 +26,7 @@
 {
 "khoa": "live_tv_action",
 "kieu": "chu",
-"moTa": "The Live TV app and, if it has no leanback entry, the action to start it with. That action goes out as new Intent(live_tv_action) with the package, so tools/manage.py's set refuses one that is not a dotted intent action (or empty): a package/.Activity component or a display name resolves nothing, and the Live TV row leaves the Inputs menu",
+"moTa": "The Live TV app and, if it has no leanback entry, the action to start it with. That action goes out as new Intent(live_tv_action) with the package, so tools/manage.py's set refuses one that is not a dotted intent action: a package/.Activity component or a display name resolves nothing, and the Live TV row leaves the Inputs menu. Empty is kept and means no action, so the app's own leanback launch e",
 "canThan": true,
 "ten": "Lệnh mở app truyền hình",
 "moTaVi": "Lệnh (action) để mở app truyền hình khi app đó không có lối vào bình thường trên Android TV."
@@ -452,7 +452,7 @@
 {
 "khoa": "background_color",
 "kieu": "chu",
-"moTa": "Colour behind everything; black by default. Color.parseColor() also reads Android's colour names (red, teal, ...), so the launcher keeps one and tools/manage.py's set accepts it alongside #RRGGBB. A value that is neither leaves the colour the theme already had, and an 8-digit #AARRGGBB is made opaque (Config.color() ORs 0xFF000000), so set refuses both before writing",
+"moTa": "Colour behind everything; black by default. Color.parseColor() also reads Android's colour names (red, teal, ...), so the launcher keeps one and tools/manage.py's set accepts it alongside #RRGGBB. A value that is neither leaves the colour the theme already had, so set refuses it; an 8-digit #AARRGGBB is made opaque (Config.color() ORs 0xFF000000), so set refuses one whose alpha is not already FF a",
 "canThan": false,
 "ten": "Màu nền",
 "moTaVi": "Màu nền phía sau mọi thứ, mặc định đen. Ghi mã màu, ví dụ #140A3A."

@@ -1,25 +1,25 @@
 {
  "app": {
-  "versionCode": 141,
-  "versionName": "4.1.21",
-  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.21.apk",
-  "co": 13174531,
-  "ghiChu": "Giao diện Tết Nguyên đán: đèn lồng, lì xì, hoa mai rơi, tự tắt sau Rằm tháng Giêng. Home sạch theo bản cleanyourtv 3.8: tìm kiếm giọng nói trên Google TV không bị kéo về Home sạch, app vừa mở không bị Home sạch che, sửa phím bị tính giữ hai lần, khởi động không chờ USB, phím Input dự phòng; 562 mẫu tivi.",
-  "ghiChuEn": "Lunar New Year theme: lantern, red envelope, falling apricot blossoms, ends after the first full moon. Clean Home follows cleanyourtv 3.8: Google TV voice search results stay on screen, an app just opened is no longer covered, a double-hold key fix, no wait on USB at boot, Input key fallback; 562 TV models.",
-  "ngay": "2026-12-27"
+  "versionCode": 142,
+  "versionName": "4.1.22",
+  "apk": "https://cleantv-dem.vgszone.workers.dev/apk/CleanTV-4.1.22.apk",
+  "co": 13198371,
+  "ghiChu": "Home sạch theo bản mới của repo gốc: sửa lỗi sập khi màu nền để trống, nhận Home gốc của Hisense JuUI 9, hiện số cổng cho thiết bị HDMI-CEC không tên, tự nạp lại hình nền khi tivi khởi động chậm. Danh sách tivi có 568 mẫu.",
+  "ghiChuEn": "Clean Home follows the latest upstream: no crash on an empty background colour, Hisense JuUI 9 stock home recognised, unnamed HDMI-CEC devices show their port, wallpaper reloads when the TV starts slowly. The TV list has 568 models.",
+  "ngay": "2027-01-01"
  },
  "duLieu": {
   "du-lieu.json": {
-   "phienBan": "d42e0b9fdac14dbd",
+   "phienBan": "f45ef7e76c4cd8d6",
    "url": "/ota/du-lieu.json",
-   "co": 3475873,
-   "tuBan": 141
+   "co": 3529383,
+   "tuBan": 142
   },
   "tvhome.apk": {
-   "phienBan": "6a646e917061ca4c",
+   "phienBan": "d665fb0f7167fd36",
    "url": "/ota/tvhome.apk",
-   "co": 779385,
-   "tuBan": 141
+   "co": 783801,
+   "tuBan": 142
   }
  }
 }

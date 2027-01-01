@@ -1,5 +1,15 @@
 [
  {
+  "ban": "4.1.22",
+  "ngay": "2027-01-01",
+  "vi": [
+   "Home sạch theo bản mới của repo gốc: sửa lỗi sập khi màu nền để trống, nhận Home gốc của Hisense JuUI 9, hiện số cổng cho thiết bị HDMI-CEC không tên, tự nạp lại hình nền khi tivi khởi động chậm. Danh sách tivi có 568 mẫu."
+  ],
+  "en": [
+   "Clean Home follows the latest upstream: no crash on an empty background colour, Hisense JuUI 9 stock home recognised, unnamed HDMI-CEC devices show their port, wallpaper reloads when the TV starts slowly. The TV list has 568 models."
+  ]
+ },
+ {
   "ban": "4.1.21",
   "ngay": "2026-12-27",
   "vi": [

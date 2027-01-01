@@ -790,7 +790,7 @@ index 387d5561..06e08df8 100644
      private List<File> playable() {
          if (moods.isEmpty()) return rotation;
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/Config.java b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
-index e1e849eb..e8130e51 100644
+index 4eec38f5..4628d781 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/Config.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
 @@ -5,6 +5,7 @@ import android.content.SharedPreferences;
@@ -801,7 +801,7 @@ index e1e849eb..e8130e51 100644
  import android.util.Log;
  
  import org.json.JSONArray;
-@@ -599,7 +600,8 @@ final class Config {
+@@ -612,7 +613,8 @@ final class Config {
              inputAction = string(json, "input_action", inputAction);
              inputSources = stringList(json, "input_sources", inputSources);
              inputUriScheme = string(json, "input_uri_scheme", inputUriScheme).trim();
@@ -811,7 +811,7 @@ index e1e849eb..e8130e51 100644
              rowsBelow = integer(json, "rows_below_dock", rowsBelow, 0, 3);
              animations = bool(json, "animations", animations);
              advancedEffects = bool(json, "advanced_effects", advancedEffects);
-@@ -701,7 +703,8 @@ final class Config {
+@@ -714,7 +716,8 @@ final class Config {
          // current theme without clearing choices from an older launcher version.
          SharedPreferences choices = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
          // Unmounted storage looks like a theme reset; compare only once the file is readable.
@@ -821,7 +821,7 @@ index e1e849eb..e8130e51 100644
          int chosenColumns = choices.getInt("columns", columns);
          if (chosenColumns >= 4 && chosenColumns <= 7) columns = chosenColumns;
          int chosenRows = choices.getInt(ROWS_BELOW_DOCK_KEY, rowsBelow);
-@@ -837,10 +840,28 @@ final class Config {
+@@ -850,10 +853,28 @@ final class Config {
       * start before the card is mounted (seen at every boot on a Xiaomi MiTV-MTEQ0), and without the copy it comes
       * up with the built-in dock order. A missing file on mounted storage still means no overlay.
       */
@@ -851,7 +851,7 @@ index e1e849eb..e8130e51 100644
          if (json == null) {
              copy.delete();
          } else {
-@@ -853,6 +874,18 @@ final class Config {
+@@ -866,6 +887,18 @@ final class Config {
          return json;
      }
  
@@ -919,7 +919,7 @@ index 58aa2f97..158b0b94 100644
              // consume_volume_keys: the held key's UP will not come either, so end its repeat too.
              VolumeKeys.stop();
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
-index 3a199a59..be4e7e40 100644
+index 9db2207b..726b4a72 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
 @@ -90,10 +90,191 @@ public class HomeKeyService extends AccessibilityService {
@@ -1295,7 +1295,7 @@ index 3a199a59..be4e7e40 100644
          if (repairRecord && !steppingOut) ServiceRepair.disconnected(this, getClass());
          return super.onUnbind(intent);
      }
-@@ -524,7 +809,18 @@ public class HomeKeyService extends AccessibilityService {
+@@ -551,7 +836,18 @@ public class HomeKeyService extends AccessibilityService {
  
      /** power_on_home_always: Home, unless a key was pressed since the screen came on (the user has the TV). */
      private void homeAtPowerOn() {
@@ -1315,7 +1315,7 @@ index 3a199a59..be4e7e40 100644
      }
  
      static boolean stillArmed(long now, long armedUntil) {
-@@ -588,6 +884,39 @@ public class HomeKeyService extends AccessibilityService {
+@@ -615,6 +911,39 @@ public class HomeKeyService extends AccessibilityService {
          }
      }
  
@@ -1355,7 +1355,7 @@ index 3a199a59..be4e7e40 100644
      static boolean firstBindAfterBoot(int boot, int lastBoot, long uptimeMs) {
          return boot >= 0 && boot != lastBoot && uptimeMs < BOOT_WINDOW_MS;
      }
-@@ -643,6 +972,8 @@ public class HomeKeyService extends AccessibilityService {
+@@ -670,6 +999,8 @@ public class HomeKeyService extends AccessibilityService {
      }
  
      private void openHome() {
@@ -1697,7 +1697,7 @@ index 00000000..0bc32d9d
 +    }
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
-index 1b9820a0..9ee9b148 100644
+index 6f60d342..c42111ad 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 @@ -191,6 +191,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
@@ -1725,7 +1725,7 @@ index 1b9820a0..9ee9b148 100644
      private boolean shamsi;
      /** greeting_name: said after the greeting, which is shown in capitals. */
      private String greetingName = "";
-@@ -455,6 +466,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -464,6 +475,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              // The pill follows the network callbacks and each return to Home; only the festive light follows the
              // signal level, so only it needs this minute's binder calls (about 7 ms on the UI thread).
              if (festive) updateWifiLabel();
@@ -1733,17 +1733,17 @@ index 1b9820a0..9ee9b148 100644
              sky.update();
              wallpaperPlayer.update();
              handler.postDelayed(this, MINUTE_MS);
-@@ -473,6 +485,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
-         density = getResources().getDisplayMetrics().density;
-         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
+@@ -484,6 +496,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          Config cfg = Config.load(this);
+         // Shared storage not up yet (early boot): wait for the theme folder, then rebuild with its wallpapers.
+         if (!Config.themeFolderReady(this)) handler.postDelayed(themeFolderCheck, 2000);
 +        // CleanTV/VGS: Home started before config.json could be read (right after a power cut): read again until it
 +        // can, then rebuild, so the wallpaper and the weather come back by themselves.
 +        if (Config.overlayFromCopy) watchConfigReadable();
          homeAppKeys = RemoteKeys.parseAppKeys(cfg.appKeys);
          clockFormat = cfg.clockFormat;
          ClockFormat.apply(getWindow().getDecorView(), clockFormat);
-@@ -570,6 +585,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -581,6 +596,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              ((TextView) findViewById(R.id.date)).setTextColor(Color.WHITE);
              findViewById(R.id.clockDivider).setBackgroundColor(Color.WHITE);
          }
@@ -1761,7 +1761,7 @@ index 1b9820a0..9ee9b148 100644
          if (getResources().getBoolean(R.bool.rtl_menu_bar)) {
              // Center Hebrew greetings over the numeric time, independent of a visible AM/PM label. The clock's row
              // is watched too: date_below_clock can move the whole row right under a wider date.
-@@ -609,6 +635,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -620,6 +646,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          lunarOffset = Lunar.offsetFor(cfg.lunarUtcOffset, Locale.getDefault());
          if (lunar) lunarDate.setVisibility(View.VISIBLE);
          greetingName = cfg.greetingName;
@@ -1777,7 +1777,7 @@ index 1b9820a0..9ee9b148 100644
          if (cfg.dateBelowClock) moveDateBelowClock();
          if (cfg.dateBelowClock && cfg.iconOnlyButtons && !cfg.topMenu
                  && !getResources().getBoolean(R.bool.rtl_menu_bar)) {
-@@ -621,6 +656,51 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -632,6 +667,51 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              lunarDate.setTextSize(11f);
              date.setPadding(0, (int) (4 * density), 0, 0);
          }
@@ -1829,7 +1829,7 @@ index 1b9820a0..9ee9b148 100644
          vpnApp = cfg.vpnApp;
          vpnPill = cfg.vpnPill && !cfg.topMenu;
          btnVpn = findViewById(R.id.btnVpn);
-@@ -629,6 +709,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -640,6 +720,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          libraryExcludedApps = new HashSet<>(cfg.libraryExcludedApps);
  
          grid = findViewById(R.id.grid);
@@ -1838,7 +1838,7 @@ index 1b9820a0..9ee9b148 100644
          rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
          // Mirror only the app grid; the header and other locales keep their own layouts.
          // single_row: one span laid out sideways, so the same adapter, glass and dock band serve a scrolling row.
-@@ -703,6 +785,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -714,6 +796,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          });
          if (dockRow) grid.addItemDecoration(new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass, cfg.dockEvenPadding, cfg.dockBand,
                  singleRow, cfg.dockBandAll));
@@ -1857,7 +1857,7 @@ index 1b9820a0..9ee9b148 100644
          if (cfg.fadeRows) TopFade.attach(grid, 48 * density);
          // Reduced motion: the tiles are simply there, with no entrance (reloadApps skips it there too).
          if (animations && !reducedMotion) {
-@@ -719,6 +813,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -730,6 +824,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
          // rows_below_dock grid rows under it; the rest of the grid stays below until you press Down.
          int rowsBelowDock = cfg.rowsBelowDock;
@@ -1869,7 +1869,7 @@ index 1b9820a0..9ee9b148 100644
          grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
              int h = b - t;
              // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
-@@ -739,6 +838,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -750,6 +849,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              // A single row never shows the names under its tiles (the title above the row names the app), so the
              // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
              if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
@@ -1881,7 +1881,7 @@ index 1b9820a0..9ee9b148 100644
              if (grid.getPaddingTop() != want) {
                  grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
                  // A vertical grid parks the dock on the new padding line by scrolling (onTileFocused); a sideways
-@@ -907,6 +1011,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -918,6 +1022,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              tlp.bottomMargin = 0;
              topButtons.setLayoutParams(tlp);
              topButtons.setGravity(Gravity.CENTER_VERTICAL);
@@ -1897,7 +1897,7 @@ index 1b9820a0..9ee9b148 100644
          }
          if (iconOnlyButtons) {
              if (cfg.wifiLabelWidth > 0) btnWifi.setMaxWidth(Math.round(cfg.wifiLabelWidth * density));
-@@ -920,10 +1033,41 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -931,10 +1044,41 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              vpnPlainInk = btnVpn.getCompoundDrawableTintList();
              makeIconOnly(btnVpn);
          }
@@ -1939,7 +1939,7 @@ index 1b9820a0..9ee9b148 100644
  
          // Keep focus on the top bar at its ends and at the top: Android's focus finder would otherwise
          // jump to a tile far below when there is nothing in that direction.
-@@ -943,9 +1087,68 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -954,9 +1098,68 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
          };
          btnInputs.setOnKeyListener(pillKeys);
@@ -2009,7 +2009,7 @@ index 1b9820a0..9ee9b148 100644
          btnReorder.setOnKeyListener(pillKeys);
          btnLibraryTop.setOnKeyListener(pillKeys);
          for (View button : topAppButtons) button.setOnKeyListener(pillKeys);
-@@ -1123,11 +1326,34 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1134,11 +1337,34 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          tileRefresh.onStart();
      }
  
@@ -2044,7 +2044,7 @@ index 1b9820a0..9ee9b148 100644
          // A festival that started or ended while Home was in the background: rebuild with or without it.
          if (festive != festival.active(LocalDate.now())) {
              recreate();
-@@ -1156,6 +1382,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1167,6 +1393,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              default:
                  break;
          }
@@ -2052,7 +2052,7 @@ index 1b9820a0..9ee9b148 100644
          if (openLiveTvAfterBoot()) return;
          updateGreeting();
          updatePanel();
-@@ -1175,6 +1402,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1186,6 +1413,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          }
          if (showStats) startStats();
          if (gameDay != null) gameDay.start();
@@ -2060,7 +2060,7 @@ index 1b9820a0..9ee9b148 100644
          sky.update();
          wallpaperPlayer.start();
          handler.postDelayed(minuteTick, MINUTE_MS);
-@@ -1349,6 +1577,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1360,6 +1588,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          // Only Home's own share is dropped: a key service that saw the same DOWN keeps its hold.
          RemoteKeys.release(this);
          cancelHoldOk();
@@ -2068,7 +2068,7 @@ index 1b9820a0..9ee9b148 100644
          root.removeCallbacks(showIdleClock);
          endReorder();   // Home or another app while reordering keeps the order so far
          wallpaperPlayer.stop();
-@@ -1415,6 +1644,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1426,6 +1655,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (hasFocus) {
              startPendingSettingsReorder();
              if (libraryFocusPending && appLibrary == null) focusLibrary();
@@ -2076,7 +2076,7 @@ index 1b9820a0..9ee9b148 100644
              showCardPrompt();
          } else {
              cancelHoldOk();   // a dialog or another window took the remote while OK was held
-@@ -1436,6 +1666,74 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1447,6 +1677,74 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (appLibrary != null) appLibrary.refresh();
      }
  
@@ -2151,7 +2151,7 @@ index 1b9820a0..9ee9b148 100644
      @Override
      protected void onDestroy() {
          super.onDestroy();
-@@ -1589,7 +1887,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1601,7 +1899,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          dockedAtStart = adapter.dockFilled();
          for (int i = 0; i < Math.min(dockedAtStart, adapter.movableCount()); i++) dockInSession.add(adapter.keyAt(i));
          adapter.setReordering(true);
@@ -2160,7 +2160,7 @@ index 1b9820a0..9ee9b148 100644
          reordering = true;
          orderAtStart = adapter.movableKeys();
          glass.setAccent(REORDER_ACCENT);
-@@ -1759,7 +2057,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1771,7 +2069,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  Toast.makeText(this, R.string.reorder_not_saved, Toast.LENGTH_SHORT).show();
              }
          }
@@ -2169,7 +2169,7 @@ index 1b9820a0..9ee9b148 100644
      }
  
      /**
-@@ -1847,6 +2145,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1859,6 +2157,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (openPopup != null) openPopup.dismiss();
          libraryFocusPending = false;
          libraryFromTopBar = false;
@@ -2177,7 +2177,7 @@ index 1b9820a0..9ee9b148 100644
          libraryFromVpnPill = false;
          appLibrary = new AppLibraryDialog(this, animations, reducedMotion, appLibrarySelection, libraryOkOpens, adapter::containsPackage, () -> reloadApps(false), () -> {
              appLibrary = null;
-@@ -1856,6 +2155,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1868,6 +2167,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  btnLibraryTop.requestFocus();
                  return;
              }
@@ -2189,7 +2189,7 @@ index 1b9820a0..9ee9b148 100644
              boolean fromVpnPill = libraryFromVpnPill;
              libraryFromVpnPill = false;
              // The VPN pill can hide while the library is open (its VPN dropped): then focus goes as from the grid.
-@@ -2319,6 +2623,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2331,6 +2635,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          else glass.setAlpha(0f);
      }
  
@@ -2220,7 +2220,7 @@ index 1b9820a0..9ee9b148 100644
      // ---- optional system stats (config.xml show_stats) --------------------------------------------
  
      /** Background reader. Started only while Home is resumed and show_stats is on. */
-@@ -2390,13 +2718,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2402,13 +2730,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          // showing a dash that never fills in.
          StringBuilder line = new StringBuilder();
          if (cpu >= 0) line.append(getString(R.string.stats_cpu, cpu));
@@ -2248,7 +2248,7 @@ index 1b9820a0..9ee9b148 100644
      // -1: need another sample. -2: this source cannot be read (Android 9 hides /proc/stat from apps).
      private static final int CPU_UNREADABLE = -2;
      private long cpuTotalPrev = -1, cpuIdlePrev = -1;
-@@ -3101,7 +3440,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3113,7 +3452,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              text = stub || icon == R.drawable.ic_ethernet ? "" : name;
              SpannableString label = new SpannableString(text + " " + badge);
              label.setSpan(span, text.length() + 1, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -2261,7 +2261,7 @@ index 1b9820a0..9ee9b148 100644
          } else if (!TextUtils.equals(btnWifi.getText(), text)) {
              btnWifi.setText(text);
          }
-@@ -3144,6 +3487,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3156,6 +3499,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private View btnLibraryTop;
      /** The open library came from that button: closing it returns there instead of scrolling to the grid's end. */
      private boolean libraryFromTopBar;
@@ -2270,7 +2270,7 @@ index 1b9820a0..9ee9b148 100644
      /** The open library came from the VPN pill (vpn_pill, no VPN app): closing it returns there while the pill still shows. */
      private boolean libraryFromVpnPill;
  
-@@ -3168,6 +3513,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3180,6 +3525,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
       * for Inputs, and a tree or a star for Settings.
       */
      private void applyFestiveSkin(TextView inputs, TextView settings) {
@@ -2293,7 +2293,7 @@ index 1b9820a0..9ee9b148 100644
          if (festival.isWinter()) {
              bell = new BellDrawable(density);
              FairyLightsDrawable lights = new FairyLightsDrawable(density, festival.isNewYear());
-@@ -3237,6 +3598,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3249,6 +3610,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              bats.play(16, 2800, () -> root.removeView(bats));
              return;
          }
@@ -2307,7 +2307,7 @@ index 1b9820a0..9ee9b148 100644
          if (festival.isWinter()) {
              boolean newYear = festival.isNewYear();
              SnowfallView snow = new SnowfallView(this, newYear);
-@@ -3370,9 +3738,36 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3382,9 +3750,36 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              openInput(bootInputId);
              return true;
          }
@@ -2346,7 +2346,7 @@ index 1b9820a0..9ee9b148 100644
      }
  
      /** open_on_start_on_wake: the remote's power button is a light sleep on some sets, with no boot for
-@@ -3380,7 +3775,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3392,7 +3787,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private void openStartAppOnWake() {
          String app = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).getString(OpenOnStart.KEY, "");
          if (app.isEmpty() || app.equals(getPackageName())) return;
@@ -2355,7 +2355,7 @@ index 1b9820a0..9ee9b148 100644
          if (i != null) openWhenReady(i);
      }
  
-@@ -3451,7 +3846,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3463,7 +3858,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
       *  source number; "HW8=-" leaves that input out of the Inputs menu (a port the board reports but the set
       *  does not have). Returns the number, -1 for a left-out input, or null when the input is not listed. */
      private Integer mappedSource(String inputId) {
@@ -2389,7 +2389,7 @@ index 1b9820a0..9ee9b148 100644
      }
  
      /** Switches to a passthrough input (HDMI, AV). An input mapped in `input_sources` is opened by sending
-@@ -3822,6 +4242,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3837,6 +4257,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              status.setText(network);
              status.setVisibility(View.VISIBLE);
          }
@@ -2401,7 +2401,7 @@ index 1b9820a0..9ee9b148 100644
          addInputRow(rows, popup, R.drawable.ic_swap_vert, getString(R.string.reorder), -1, this::toggleReorder);
          if (launcherSettingsButton) {
              addInputRow(rows, popup, R.drawable.ic_home_settings_pill, getString(R.string.launcher_settings), -1,
-@@ -3853,11 +4278,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3868,11 +4293,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  if (vendor != null) open(vendor);
              });
          }
@@ -2424,7 +2424,7 @@ index 1b9820a0..9ee9b148 100644
          panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
          popup.setWidth(Math.max((int) (200 * density), panel.getMeasuredWidth()));
          // Hebrew puts Settings at the left of the header: grow the menu inward from it.
-@@ -3983,9 +4418,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3998,9 +4433,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              pickUp(at);
              Toast.makeText(this, R.string.reorder_hint, Toast.LENGTH_LONG).show();
          });
@@ -2441,7 +2441,7 @@ index 1b9820a0..9ee9b148 100644
          });
          // Some firmware has no App info page at all; a row that only toasts "can't open" helps nobody.
          Intent info = SystemSettings.appInfo(this, pkg);
-@@ -4007,10 +4446,143 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -4022,10 +4461,143 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              panel.animate().alpha(1f).scaleY(1f).translationY(0f).setDuration(220)
                      .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
          }
